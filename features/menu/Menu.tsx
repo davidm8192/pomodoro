@@ -1,6 +1,6 @@
 "use client";
 
-import { COMING_SOON, MENU, PLAN_FIELDS } from "@/content/copy";
+import { APP_TITLE, COMING_SOON, MENU, PLAN_FIELDS } from "@/content/copy";
 import { sprite } from "@/content/items";
 import type { CompanionDef } from "@/content/types";
 import type { Plan } from "@/core/timer/types";
@@ -26,7 +26,7 @@ export default function Menu({ companion }: { companion: CompanionDef }) {
   return (
     <main className="absolute inset-0 z-20 overflow-y-auto">
       <div className="flex min-h-full flex-col items-center justify-center px-4 py-3">
-        <h1 className="flex flex-col items-center font-pixelify leading-none text-title">
+        <h1 aria-label={APP_TITLE} className="flex flex-col items-center font-pixelify leading-none text-title">
           <span className="text-[min(6rem,11vh,11vw)] font-bold tracking-title [margin-inline-end:-0.25em]">
             {MENU.TITLE}
           </span>
@@ -39,13 +39,14 @@ export default function Menu({ companion }: { companion: CompanionDef }) {
         <Panel className="relative flex flex-col items-center gap-3 px-8 pt-4 pb-6 sm:px-14">
           <button
             type="button"
+            aria-label={`settings, ${COMING_SOON}`}
             aria-disabled
             className="world-object absolute top-3 right-3 hover:z-10 focus-visible:z-10 [--px:2px]"
           >
             <span className="world-art block" data-enabled={false}>
               <Sprite sprite={GEAR} />
             </span>
-            <span className="world-label">settings · {COMING_SOON}</span>
+            <span aria-hidden className="world-label">settings · {COMING_SOON}</span>
           </button>
           {PLAN_FIELDS.map(({ key, label, options, inMinutes }) => (
             <Stepper

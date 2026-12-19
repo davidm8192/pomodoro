@@ -38,18 +38,20 @@ function poseFor(timer: TimerState): CompanionPose {
 /** Keeps the clock running, the tab title current, and the scene matched to the timer. */
 function useTimerEffects() {
   useEffect(() => {
-    const beat = () => {
-      const { timer, tick } = timerStore.getState();
-      if (timer.status === "running") tick();
-    };
-    const stopTicker = startTicker(beat);
-    document.addEventListener("visibilitychange", beat);
-
     const showTitle = () => {
       const { timer, now } = timerStore.getState();
       const parts = [clockText(timer, now), statusText(timer)].filter(Boolean);
       setPageTitle(parts.length ? parts.join(" · ") : APP_TITLE);
     };
+    const beat = () => {
+      const { timer, tick } = timerStore.getState();
+      if (timer.status === "running") tick();
+      // Checked on every beat because Next puts its own title back after loading.
+      showTitle();
+    };
+    const stopTicker = startTicker(beat);
+    document.addEventListener("visibilitychange", beat);
+
     showTitle();
     const stopTitle = timerStore.subscribe(showTitle);
     return () => {

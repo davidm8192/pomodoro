@@ -39,6 +39,7 @@ export default function PlacedItem({ item, at, flip, interaction, children }: Pl
   return (
     <button
       type="button"
+      aria-label={interaction.label}
       aria-disabled={!enabled}
       onClick={interaction.onActivate}
       className="world-object group absolute hover:z-10 focus-visible:z-10"
@@ -48,7 +49,9 @@ export default function PlacedItem({ item, at, flip, interaction, children }: Pl
         {art}
         {children}
       </span>
-      <span className="world-label">{interaction.label}</span>
+      <span aria-hidden className="world-label">
+        {interaction.label}
+      </span>
     </button>
   );
 }

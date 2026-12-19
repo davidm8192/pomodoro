@@ -52,9 +52,11 @@ button:not(:disabled) {
   cursor: pointer;
 }
 
-:focus-visible {
-  outline: var(--u) solid var(--title);
-  outline-offset: calc(var(--u) * 2);
+@layer base {
+  :focus-visible {
+    outline: var(--u) solid var(--title);
+    outline-offset: calc(var(--u) * 2);
+  }
 }
 
 /*
@@ -95,6 +97,7 @@ button:not(:disabled) {
 
 /* Objects in the world. Sizes here are in art pixels, through --px. */
 @layer components {
+  /* Focus shows as the glow and label below, instead of the usual outline. */
   .world-object {
     outline: none;
   }

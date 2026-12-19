@@ -153,6 +153,7 @@ sprites.corkboard = cork;
 // Timer sign: dark board on two ropes. The digits are live text on top of it.
 const sign = new Canvas(200, 58);
 for (const x of [18, 180]) for (let y = 0; y < 14; y++) sign.rect(x, y, 2, 1, y % 3 ? W[200] : W[400]);
+for (const x of [17, 179]) sign.box(x, 0, 4, 4, STONE[2]).set(x + 1, 1, "#C9C7CB"); // pegs
 sign.box(0, 12, 200, 46, W[700]).rect(1, 13, 198, 1, W[500]).rect(1, 56, 198, 1, "#4A3229");
 sign.box(4, 16, 192, 38, W[900], "#2A1A16");
 for (const [x, y, w] of [[12, 22, 18], [160, 25, 22], [20, 46, 12], [150, 48, 26], [90, 19, 20]]) sign.rect(x, y, w, 1, "#452E26");
