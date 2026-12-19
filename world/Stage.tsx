@@ -13,6 +13,8 @@ export const useView = () => useContext(ViewContext);
 
 interface StageProps {
   focus: Focus;
+  /** Colour of the light on the world, from the theme. */
+  light?: string;
   /** Placed on the pixel grid, inside the 320×180 world. */
   world: ReactNode;
   /** Ordinary interface laid over the whole stage. It can still read --px. */
@@ -24,7 +26,7 @@ interface StageProps {
  * `narrow:`, `short:` and `tiny:` respond to. Sizes come from this element, not
  * the browser window, so the same views work in a floating window too.
  */
-export default function Stage({ focus, world, children }: StageProps) {
+export default function Stage({ focus, light, world, children }: StageProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<{ width: number; height: number; dpr: number } | null>(null);
 
@@ -65,6 +67,9 @@ export default function Stage({ focus, world, children }: StageProps) {
           >
             {world}
           </div>
+          {light && (
+            <div className="pointer-events-none absolute inset-0 mix-blend-multiply" style={{ background: light }} />
+          )}
           {children}
         </ViewContext>
       )}

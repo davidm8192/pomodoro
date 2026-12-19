@@ -8,7 +8,7 @@ import { SCENES } from "@/content/scenes";
 import { DEFAULT_THEME, THEMES } from "@/content/themes";
 import type { CompanionPose, SceneId } from "@/content/types";
 import type { TimerState } from "@/core/timer/types";
-import { applyTheme } from "@/platform/applyTheme";
+import { applyLook } from "@/platform/applyLook";
 import { setPageTitle } from "@/platform/pageTitle";
 import { startTicker } from "@/platform/ticker";
 import { timerStore, useSave, useTimer } from "@/stores";
@@ -17,6 +17,7 @@ import { useCalmMotion } from "@/stores/useCalmMotion";
 import DoorTransition from "@/world/DoorTransition";
 import SceneView from "@/world/SceneView";
 import Stage from "@/world/Stage";
+import { startAlerts } from "./alerts";
 import { interactionFor } from "./behaviors";
 import CabinHud from "./hud/CabinHud";
 import TimerSign from "./hud/TimerSign";
@@ -74,12 +75,17 @@ export default function Game() {
   const layout = useSave((state) => state.save.rooms[scene]);
   const companion = COMPANIONS[companionId] ?? DEFAULT_COMPANION;
 
-  useEffect(() => applyTheme(THEMES[themeId] ?? DEFAULT_THEME), [themeId]);
+  const theme = THEMES[themeId] ?? DEFAULT_THEME;
+  const readableFont = useSave((state) => state.save.settings.readableFont);
+
+  useEffect(() => applyLook({ theme, readableFont }, document.documentElement), [theme, readableFont]);
+  useEffect(startAlerts, []);
 
   return (
     <MotionConfig reducedMotion={calm ? "always" : "never"}>
       <Stage
         focus={SCENES[scene].focus}
+        light={theme.light}
         world={
           <SceneView
             scene={SCENES[scene]}
