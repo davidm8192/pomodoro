@@ -67,7 +67,7 @@ Wall and floor tiles extend past the 320×180 stage to fill any window shape.
 
 | Layer | Works in | Phase |
 |---|---|---|
-| Countdown in the tab title and icon | All browsers | 1 |
+| Countdown in the tab title | All browsers | 1 |
 | Alarm sound and desktop notification | All desktop browsers | 2 |
 | **Floating mini-window**: clock / clock + mascot / clock + tasks | Chrome, Edge, Firefox 151+ | 2 |
 | Video-style mini-window (display only) | Safari, which lacks the API | 2 |

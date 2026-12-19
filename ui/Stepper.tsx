@@ -17,18 +17,18 @@ const slide = {
   exit: (direction: number) => ({ x: direction * -100, opacity: 0 }),
 };
 
-/** Stepped, outlined arrow drawn on an 8×11 grid. */
+/** Stepped, outlined arrow drawn on an 7×11 grid. */
 function Arrow({ flip = false }: { flip?: boolean }) {
   return (
     <svg
-      viewBox="0 0 8 11"
+      viewBox="0 0 7 11"
       shapeRendering="crispEdges"
-      className={`h-11 w-8 ${flip ? "-scale-x-100" : ""}`}
+      className={`h-11 w-7 ${flip ? "-scale-x-100" : ""}`}
       aria-hidden
     >
       <path
         className="fill-wood-900"
-        d="M0 0h2v1h1v1h1v1h1v1h1v1h2v1h-2v1h-1v1h-1v1h-1v1h-1v1H0z"
+        d="M0 0h2v1h1v1h1v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-1v1h-1v1H0z"
       />
       <path className="fill-field" d="M1 1h1v1h1v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-1v1H1z" />
     </svg>

@@ -41,14 +41,6 @@
   /* One "pixel" of panel artwork. The world uses --px, set by Stage. */
   --u: 4px;
 
-  /* Old names, removed once the last old component goes. */
-  --color1: var(--sky);
-  --color2: var(--panel);
-  --color3: var(--field);
-  --color4: var(--button);
-  --title-color: var(--title);
-  --label-color1: var(--ink);
-  --label-color2: var(--ink-soft);
 }
 
 body {

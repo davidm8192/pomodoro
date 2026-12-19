@@ -1,0 +1,96 @@
+"use client";
+
+import { MotionConfig } from "motion/react";
+import { useEffect } from "react";
+import { COMPANIONS, DEFAULT_COMPANION } from "@/content/companions";
+import { APP_TITLE } from "@/content/copy";
+import { SCENES } from "@/content/scenes";
+import { DEFAULT_THEME, THEMES } from "@/content/themes";
+import type { CompanionPose, SceneId } from "@/content/types";
+import type { TimerState } from "@/core/timer/types";
+import { applyTheme } from "@/platform/applyTheme";
+import { setPageTitle } from "@/platform/pageTitle";
+import { startTicker } from "@/platform/ticker";
+import { timerStore, useSave, useTimer } from "@/stores";
+import { useUi } from "@/stores/ui";
+import { useCalmMotion } from "@/stores/useCalmMotion";
+import DoorTransition from "@/world/DoorTransition";
+import SceneView from "@/world/SceneView";
+import Stage from "@/world/Stage";
+import { interactionFor } from "./behaviors";
+import CabinHud from "./hud/CabinHud";
+import TimerSign from "./hud/TimerSign";
+import Menu from "./menu/Menu";
+import { clockText, statusText } from "./timerText";
+
+const homeFor = (timer: TimerState): SceneId => (timer.status === "idle" ? "outside" : "cabin");
+
+// Catch up with time that passed while the page was closed, and begin in the
+// right place, before anything is drawn.
+timerStore.getState().tick();
+useUi.setState({ scene: homeFor(timerStore.getState().timer) });
+
+function poseFor(timer: TimerState): CompanionPose {
+  if (timer.status === "complete") return "celebrate";
+  return "phase" in timer && timer.phase === "focus" ? "study" : "break";
+}
+
+/** Keeps the clock running, the tab title current, and the scene matched to the timer. */
+function useTimerEffects() {
+  useEffect(() => {
+    const beat = () => {
+      const { timer, tick } = timerStore.getState();
+      if (timer.status === "running") tick();
+    };
+    const stopTicker = startTicker(beat);
+    document.addEventListener("visibilitychange", beat);
+
+    const showTitle = () => {
+      const { timer, now } = timerStore.getState();
+      const parts = [clockText(timer, now), statusText(timer)].filter(Boolean);
+      setPageTitle(parts.length ? parts.join(" · ") : APP_TITLE);
+    };
+    showTitle();
+    const stopTitle = timerStore.subscribe(showTitle);
+    return () => {
+      stopTicker();
+      stopTitle();
+      document.removeEventListener("visibilitychange", beat);
+    };
+  }, []);
+
+  const home = useTimer((state) => homeFor(state.timer));
+  useEffect(() => useUi.getState().travel(home), [home]);
+}
+
+export default function Game() {
+  useTimerEffects();
+  const calm = useCalmMotion();
+  const timer = useTimer((state) => state.timer);
+  const scene = useUi((state) => state.scene);
+  const { companionId, themeId } = useSave((state) => state.save.profile);
+  const layout = useSave((state) => state.save.rooms[scene]);
+  const companion = COMPANIONS[companionId] ?? DEFAULT_COMPANION;
+
+  useEffect(() => applyTheme(THEMES[themeId] ?? DEFAULT_THEME), [themeId]);
+
+  return (
+    <MotionConfig reducedMotion={calm ? "always" : "never"}>
+      <Stage
+        world={
+          <SceneView
+            scene={SCENES[scene]}
+            layout={layout}
+            companion={companion}
+            pose={poseFor(timer)}
+            interact={(behavior) => interactionFor(behavior, timer)}
+            displays={{ timer: <TimerSign /> }}
+          />
+        }
+      >
+        {scene === "outside" ? <Menu companion={companion} /> : <CabinHud />}
+      </Stage>
+      <DoorTransition />
+    </MotionConfig>
+  );
+}

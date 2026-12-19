@@ -1,36 +1,31 @@
-This is an ongoing collaborative productivity app that simulates the Pomodoro method with customizable timer settings (session counts and study/break intervals), theme packs, and audios. We're designing a game-like and interactive timer with an original animated character whose state reflects the timer’s progress and editable taskbar. 
+# Pomodoro Time!
 
-## Getting Started
+A cozy, game-like pomodoro timer. Pick your sessions, step inside a wooden cabin, and study alongside a pixel-art companion. The timer keeps accurate time while you work in other tabs, and picks up where it was if you refresh.
 
-First, run the development server:
+## Run it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command | Does |
+|---|---|
+| `npm run lint` / `npm run typecheck` / `npm test` | Checks |
+| `npm run build` | Static site in `out/`, ready for any host |
+| `npm run preview` | Serves `out/` locally |
+| `npm run sprites` | Redraws the placeholder art in `public/sprites/` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## How it's put together
 
-## Learn More
+- [`docs/DESIGN.md`](docs/DESIGN.md): the world, the rules for how it looks and behaves, and why
+- [`docs/ROADMAP.md`](docs/ROADMAP.md): what comes next
+- [`CLAUDE.md`](CLAUDE.md): folder boundaries and conventions
 
-To learn more about Next.js, take a look at the following resources:
+### Add or replace art
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Draw at 1:1 scale, where the whole room is 320×180 pixels. Put the PNG in `public/sprites/`, with animation frames side by side, and describe it in `content/items.ts` or `content/companions.ts`. To replace a placeholder, overwrite its file and remove its entry from `scripts/sprites/generate.mjs`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Your progress is saved in your browser. There are no accounts yet.

@@ -235,8 +235,8 @@ sprites.bookshelf = shelf;
 
 const cloud = (w, h, blobs) => {
   const c = new Canvas(w, h);
-  for (const [x, y, rx, ry] of blobs) c.ellipse(x, y + 1, rx, ry, "#E3F4FF");
-  for (const [x, y, rx, ry] of blobs) c.ellipse(x, y, rx, ry - 0.5, "#FFFFFF");
+  for (const [x, y, rx, ry] of blobs) c.ellipse(x, y + 1, rx + 0.4, ry + 0.4, "#E3F4FF");
+  for (const [x, y, rx, ry] of blobs) c.ellipse(x, y, rx + 0.4, ry - 0.2, "#FFFFFF");
   return c;
 };
 sprites["cloud-large"] = cloud(56, 20, [[14, 12, 12, 5], [28, 9, 13, 8], [42, 12, 12, 5]]);
