@@ -1,7 +1,10 @@
 import { z } from "zod";
 
 /** Changing this shape means bumping SAVE_VERSION and adding a migration. */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
+
+export const MINI_WINDOW_VIEWS = ["clock", "companion", "tasks"] as const;
+export type MiniWindowView = (typeof MINI_WINDOW_VIEWS)[number];
 
 export const planSchema = z.object({
   sessions: z.number().int().min(1).max(12),
@@ -53,6 +56,8 @@ export const saveSchema = z.object({
     motion: z.enum(["system", "full", "reduced"]),
     readableFont: z.boolean(),
     miniWindowOnStart: z.boolean(),
+    miniWindowView: z.enum(MINI_WINDOW_VIEWS),
+    notifications: z.boolean(),
   }),
   /** Only rooms the user has rearranged. Others use the scene's default layout. */
   rooms: z.record(z.string(), z.array(placedItemSchema)),
@@ -63,6 +68,7 @@ export const saveSchema = z.object({
   ledger: z.array(ledgerEntrySchema),
 });
 
+export type Settings = z.infer<typeof saveSchema>["settings"];
 export type Save = z.infer<typeof saveSchema>;
 export type PlacedItem = z.infer<typeof placedItemSchema>;
 export type FocusRecord = z.infer<typeof focusRecordSchema>;
@@ -80,6 +86,8 @@ export const DEFAULT_SAVE: Save = {
     motion: "system",
     readableFont: false,
     miniWindowOnStart: false,
+    miniWindowView: "companion",
+    notifications: false,
   },
   rooms: {},
   tasks: [],

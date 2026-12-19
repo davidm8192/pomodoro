@@ -45,8 +45,20 @@ export interface FocusEnded {
   completed: boolean;
 }
 
+export interface PhaseEnded {
+  type: "phaseEnded";
+  phase: Phase;
+  /** Null at the end of the plan. */
+  next: Phase | null;
+  /** True when time ran out, false when the user skipped. */
+  completed: boolean;
+  /** Noticed long afterwards, such as when a laptop wakes up. */
+  late: boolean;
+}
+
 export type TimerEvent =
   | FocusEnded
+  | PhaseEnded
   | { type: "phaseStarted"; phase: Phase; round: number }
   | { type: "planCompleted" };
 

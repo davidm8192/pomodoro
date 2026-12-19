@@ -81,13 +81,16 @@ function focusEnded(state: Running | Paused, now: number, completed: boolean): F
 function leavePhase(
   state: Running | Paused,
   endedAt: number,
-  completed: boolean,
-  autoStart: boolean,
+  { completed, autoStart, late = false }: { completed: boolean; autoStart: boolean; late?: boolean },
 ): Transition {
   const events: TimerEvent[] = [];
   if (state.phase === "focus") events.push(focusEnded(state, endedAt, completed));
 
-  if (state.phase === "focus" && state.round >= state.plan.sessions) {
+  const planDone = state.phase === "focus" && state.round >= state.plan.sessions;
+  const nextPhase: Phase = state.phase === "focus" ? "break" : "focus";
+  events.push({ type: "phaseEnded", phase: state.phase, next: planDone ? null : nextPhase, completed, late });
+
+  if (planDone) {
     events.push({ type: "planCompleted" });
     return {
       state: { status: "complete", runId: state.runId, plan: state.plan, finishedAt: endedAt },
@@ -99,7 +102,7 @@ function leavePhase(
     runId: state.runId,
     plan: state.plan,
     round: state.phase === "focus" ? state.round : state.round + 1,
-    phase: (state.phase === "focus" ? "break" : "focus") as Phase,
+    phase: nextPhase,
   };
   if (!autoStart) return { state: { status: "ready", ...next }, events };
 
@@ -145,7 +148,7 @@ export function skip(state: TimerState, now: number): Transition {
     return beginPhase({ ...state, round: state.round + 1, phase: "focus" }, now);
   }
   if (state.status !== "running" && state.status !== "paused") return same(state);
-  return leavePhase(state, now, false, true);
+  return leavePhase(state, now, { completed: false, autoStart: true });
 }
 
 /** Abandons the plan, still crediting minutes already studied. */
@@ -159,7 +162,7 @@ export function tick(state: TimerState, now: number, options: EngineOptions): Tr
   if (state.status !== "running" || now < state.endsAt) return same(state);
   const late = now - state.endsAt > LATE_TICK_MS;
   // Use the true end time, not the tick time, so lateness never accumulates.
-  return leavePhase(state, state.endsAt, true, options.autoStartNext && !late);
+  return leavePhase(state, state.endsAt, { completed: true, autoStart: options.autoStartNext && !late, late });
 }
 
 /** "25:00", or "1:00:00" once there is an hour to show. */

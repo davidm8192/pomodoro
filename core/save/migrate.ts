@@ -3,7 +3,14 @@ import { SAVE_VERSION, saveSchema, type Save } from "./schema";
 type Migration = (old: Record<string, unknown>) => Record<string, unknown>;
 
 /** Keyed by the version being upgraded from. Each returns the next version. */
-const migrations: Record<number, Migration> = {};
+const migrations: Record<number, Migration> = {
+  // 2 added the mini-window view and desktop notifications.
+  1: (old) => ({
+    ...old,
+    version: 2,
+    settings: { ...(old.settings as object), miniWindowView: "companion", notifications: false },
+  }),
+};
 
 /** Upgrades and validates stored data. Returns null when it can't be trusted. */
 export function parseSave(raw: unknown): Save | null {

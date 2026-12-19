@@ -34,7 +34,7 @@ describe("full cycle", () => {
   it("completes a single-session plan without a break", () => {
     const { state, events } = tick(begin({ ...plan, sessions: 1 }), T0 + 25 * MIN, auto);
     expect(state.status).toBe("complete");
-    expect(events.map((e) => e.type)).toEqual(["focusEnded", "planCompleted"]);
+    expect(events.map((e) => e.type)).toEqual(["focusEnded", "phaseEnded", "planCompleted"]);
   });
 });
 
@@ -98,6 +98,22 @@ describe("sleep and closed tabs", () => {
   it("treats a tick inside the grace period as on time", () => {
     expect(tick(begin(), T0 + 25 * MIN + LATE_TICK_MS, auto).state.status).toBe("running");
     expect(tick(begin(), T0 + 25 * MIN + LATE_TICK_MS + 1, auto).state.status).toBe("ready");
+  });
+});
+
+describe("phaseEnded", () => {
+  const ended = (events: TimerEvent[]) => events.filter((e) => e.type === "phaseEnded");
+
+  it("says whether time ran out, the user skipped, or it was noticed late", () => {
+    expect(ended(tick(begin(), T0 + 25 * MIN, auto).events)).toEqual([
+      { type: "phaseEnded", phase: "focus", next: "break", completed: true, late: false },
+    ]);
+    expect(ended(skip(begin(), T0 + MIN).events)).toMatchObject([{ completed: false }]);
+    expect(ended(tick(begin(), T0 + 300 * MIN, auto).events)).toMatchObject([{ completed: true, late: true }]);
+  });
+
+  it("has nothing next at the end of the plan", () => {
+    expect(ended(tick(begin({ ...plan, sessions: 1 }), T0 + 25 * MIN, auto).events)).toMatchObject([{ next: null }]);
   });
 });
 
