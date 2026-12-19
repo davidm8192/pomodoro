@@ -84,6 +84,13 @@ button:not(:disabled) {
 
 /* Lifts by one pixel on hover and focus, presses in when clicked. */
 @utility lift {
+  position: relative;
+  /* Covers the gap left by lifting, so the pointer can't fall off the edge and flicker. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 calc(var(--u) * -1) 0;
+  }
   &:hover:not(:disabled),
   &:focus-visible {
     transform: translateY(calc(var(--u) * -1));
@@ -91,5 +98,46 @@ button:not(:disabled) {
   &:active:not(:disabled) {
     transform: translateY(0);
     filter: none;
+  }
+}
+
+/* Objects in the world. Sizes here are in art pixels, through --px. */
+@layer components {
+  .world-object {
+    outline: none;
+  }
+
+  .world-object[aria-disabled="true"] {
+    cursor: default;
+  }
+
+  .world-object:hover .world-art[data-enabled="true"],
+  .world-object:focus-visible .world-art {
+    --glow: #FFF7B1;
+    transform: translateY(calc(var(--px) * -1));
+    filter: drop-shadow(var(--px) 0 0 var(--glow)) drop-shadow(calc(var(--px) * -1) 0 0 var(--glow))
+      drop-shadow(0 var(--px) 0 var(--glow)) drop-shadow(0 calc(var(--px) * -1) 0 var(--glow));
+  }
+
+  .world-label {
+    position: absolute;
+    bottom: calc(100% + var(--px) * 3);
+    left: 50%;
+    translate: -50% 0;
+    padding: 4px 12px;
+    background: var(--panel);
+    color: var(--ink);
+    box-shadow: 0 -4px 0 0 var(--wood-900), 0 4px 0 0 var(--wood-900), -4px 0 0 0 var(--wood-900), 4px 0 0 0 var(--wood-900);
+    font-family: var(--font-pixelify-sans), sans-serif;
+    font-size: 1.125rem;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .world-object:hover .world-label,
+  .world-object:focus-visible .world-label {
+    visibility: visible;
   }
 }
