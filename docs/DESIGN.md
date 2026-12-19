@@ -58,7 +58,7 @@ Wall and floor tiles extend past the 320×180 stage to fill any window shape.
 
 ## Economy
 
-- 1 acorn (working name) per whole minute studied, written when a study phase ends or is skipped. Pauses, breaks and sleep earn nothing.
+- 1 acorn (working name) per whole minute studied, written when a study phase ends or is skipped. Pauses and breaks earn nothing, and credit never exceeds the planned length, so a computer left asleep cannot earn extra.
 - Starting prices: small 30, medium 100, large 300. That is roughly one session, one day and three days.
 - The balance is the sum of an append-only ledger, so syncing devices can't lose or double-count anything.
 - Cosmetic and single-player, so client-side trust is fine.
