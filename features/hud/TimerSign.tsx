@@ -15,7 +15,8 @@ export default function TimerSign() {
     <div
       role="timer"
       aria-label={[clock, status, session].filter(Boolean).join(", ")}
-      className="absolute inset-x-0 flex flex-col items-center font-press-start leading-none text-[#FFF7B1]"
+      // Above the theme's light, so the digits glow at night.
+      className="absolute inset-x-0 z-[1] flex flex-col items-center font-press-start leading-none text-[#FFF7B1]"
       style={{ top: px(18) }}
     >
       {clock ? (

@@ -7,6 +7,14 @@ export const sprite = (name: string, w: number, h: number, frames?: number): Spr
   frames,
 });
 
+/** Buttons outside the room, at the corner of the screen or a panel. */
+export const ICONS = {
+  settings: sprite("gear", 21, 21),
+  tasks: sprite("icon-tasks", 21, 21),
+  window: sprite("icon-window", 21, 21),
+  view: sprite("icon-view", 21, 21),
+};
+
 /** Every frame in order, each held for the same time. */
 export const everyFrame = (frames: number, ms: number): Anim =>
   Array.from({ length: frames }, (_, frame) => ({ frame, ms }));
@@ -68,7 +76,9 @@ const DEFS: ItemDef[] = [
     id: "corkboard",
     name: "tasks",
     zone: "wall",
-    sprite: sprite("corkboard", 52, 50),
+    sprite: sprite("corkboard", 52, 50, 6),
+    // Named by how many tasks are open.
+    states: { 0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5 },
     footprint: { w: 52, h: 50 },
     behavior: "tasks",
     starter: true,

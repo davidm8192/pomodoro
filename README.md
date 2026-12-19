@@ -1,6 +1,6 @@
 # Pomodoro Time!
 
-A cozy, game-like pomodoro timer. Pick your sessions, step inside a wooden cabin, and study alongside a pixel-art companion. The timer keeps accurate time while you work in other tabs, and picks up where it was if you refresh.
+A cozy, game-like pomodoro timer. Pick your sessions, step inside a wooden cabin, and study alongside a pixel-art companion. The timer keeps accurate time while you work in other tabs, picks up where it was if you refresh, and can pop out into a small window that floats over everything else.
 
 ## Run it
 
@@ -28,4 +28,11 @@ Then open [http://localhost:3000](http://localhost:3000).
 
 Draw at 1:1 scale, where the whole room is 320×180 pixels. Put the PNG in `public/sprites/`, with animation frames side by side, and describe it in `content/items.ts` or `content/companions.ts`. To replace a placeholder, overwrite its file and remove its entry from `scripts/sprites/generate.mjs`.
 
-Your progress is saved in your browser. There are no accounts yet.
+Your progress is saved in your browser. There are no accounts yet, but settings can save a copy to a file and load it elsewhere.
+
+### Browsers
+
+| | Mini-window |
+|---|---|
+| Chrome, Edge, Firefox 151+ | Clock, companion or tasks, with controls |
+| Safari | Clock only, shown as a floating video |

@@ -35,6 +35,20 @@ sprites.glasses = new Canvas(17, 7).art(0, 0, [
   " KKKKK    KKKKK  ",
 ].map((r) => r.slice(0, 17)), { K: "#2B2B33" });
 
+// Corner icons, drawn to sit beside the gear.
+const noteIcon = new Canvas(21, 21).box(2, 3, 17, 17, CREAM);
+noteIcon.rect(3, 17, 15, 2, "#D9D39B").rect(5, 9, 11, 1, "#8C8A86").rect(5, 12, 8, 1, "#8C8A86").rect(5, 15, 10, 1, "#8C8A86");
+noteIcon.box(8, 0, 5, 6, "#D8342B").rect(9, 1, 1, 2, "#F08A82");
+sprites["icon-tasks"] = noteIcon;
+
+const popIcon = new Canvas(21, 21).box(0, 5, 16, 14, "#9E9E9E").rect(1, 6, 14, 2, "#C9C7CB").rect(1, 8, 14, 1, K);
+popIcon.box(9, 0, 12, 10, CREAM).rect(10, 1, 10, 2, "#B2DA9C").rect(10, 3, 10, 1, K);
+sprites["icon-window"] = popIcon;
+
+const viewIcon = new Canvas(21, 21).box(1, 2, 19, 17, CREAM).rect(1, 8, 19, 1, K).rect(10, 8, 1, 11, K);
+viewIcon.rect(2, 3, 17, 5, "#B2DA9C").rect(2, 9, 8, 9, "#E0C5BA").rect(7, 5, 7, 1, "#47573E");
+sprites["icon-view"] = viewIcon;
+
 // --- Room shell ---------------------------------------------------------------
 
 // Log wall: rounded logs, lit from above, with staggered joints.
@@ -145,20 +159,26 @@ function cabinWindow(drift) {
 }
 sprites.window = Canvas.sheet(Array.from({ length: WINDOW_FRAMES }, (_, i) => cabinWindow(i)));
 
-const cork = new Canvas(52, 50);
-cork.box(0, 0, 52, 50, "#E9A755").rect(1, 1, 50, 1, "#F7C884").box(4, 4, 44, 42, "#C79A5E", "#7A5733");
-for (let y = 5; y < 45; y++) for (let x = 5; x < 47; x++) if ((x * 7 + y * 13) % 11 === 0) cork.set(x, y, "#A97C45");
-function note(x, y, w, h, fill, lines) {
-  cork.rect(x + 1, y + 1, w, h, "#8D6638").rect(x, y, w, h, fill);
-  lines.forEach((length, i) => cork.rect(x + 2, y + 3 + i * 2, length, 1, "#8C8A86"));
-  cork.set(x + Math.floor(w / 2), y, "#D8342B").set(x + Math.floor(w / 2), y + 1, "#8E1E18");
+// One note is pinned up for each open task, up to five.
+function corkboard(notes) {
+  const cork = new Canvas(52, 50);
+  cork.box(0, 0, 52, 50, "#E9A755").rect(1, 1, 50, 1, "#F7C884").box(4, 4, 44, 42, "#C79A5E", "#7A5733");
+  for (let y = 5; y < 45; y++) for (let x = 5; x < 47; x++) if ((x * 7 + y * 13) % 11 === 0) cork.set(x, y, "#A97C45");
+  const PAPERS = [
+    [21, 7, 11, 14, CREAM, [7, 7, 5, 7]],
+    [8, 8, 9, 11, "#9BEDEA", [5, 4, 5]],
+    [35, 9, 10, 12, "#F2EFE8", [6, 4, 6]],
+    [9, 26, 12, 14, CREAM, [8, 6, 8, 5]],
+    [26, 27, 11, 12, "#F093C2", [7, 5, 7]],
+  ];
+  for (const [x, y, w, h, fill, lines] of PAPERS.slice(0, notes)) {
+    cork.rect(x + 1, y + 1, w, h, "#8D6638").rect(x, y, w, h, fill);
+    lines.forEach((length, i) => cork.rect(x + 2, y + 3 + i * 2, length, 1, "#8C8A86"));
+    cork.set(x + Math.floor(w / 2), y, "#D8342B").set(x + Math.floor(w / 2), y + 1, "#8E1E18");
+  }
+  return cork;
 }
-note(8, 8, 9, 11, "#9BEDEA", [5, 4, 5]);
-note(21, 7, 11, 14, CREAM, [7, 7, 5, 7]);
-note(35, 9, 10, 12, "#F2EFE8", [6, 4, 6]);
-note(9, 26, 12, 14, CREAM, [8, 6, 8, 5]);
-note(26, 27, 11, 12, "#F093C2", [7, 5, 7]);
-sprites.corkboard = cork;
+sprites.corkboard = Canvas.sheet([0, 1, 2, 3, 4, 5].map(corkboard));
 
 // Timer sign: dark board on two ropes. The digits are live text on top of it.
 const sign = new Canvas(200, 58);

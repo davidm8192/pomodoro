@@ -44,3 +44,26 @@ export function fit(width: number, height: number, dpr: number, focus: Focus = {
     visible: { from: center - half, to: center + half },
   };
 }
+
+/**
+ * Fills a small view with one part of the world, as large as it will go.
+ * Anything around it shows too, when the view is a different shape.
+ */
+export function fitCloseUp(
+  width: number,
+  height: number,
+  dpr: number,
+  area: { x: number; y: number; w: number; h: number },
+): Fit {
+  const devicePixels = Math.max(1, Math.floor(Math.min(width / area.w, height / area.h) * dpr + 1e-6));
+  const px = devicePixels / dpr;
+  const snap = (value: number) => Math.round(value * dpr) / dpr;
+  const center = area.x + area.w / 2;
+  return {
+    px,
+    devicePixels,
+    left: snap(width / 2 - center * px),
+    top: snap(height / 2 - (area.y + area.h / 2) * px),
+    visible: { from: center - width / px / 2, to: center + width / px / 2 },
+  };
+}

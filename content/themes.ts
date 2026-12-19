@@ -60,7 +60,7 @@ const DEFS: Theme[] = [
     id: "night",
     name: "starry night",
     colors: {
-      sky: "#5A6BB0",
+      sky: "#47579E",
       panel: "#E6E0F5",
       field: "#B3ACDC",
       button: "#CDC5E8",
@@ -68,7 +68,7 @@ const DEFS: Theme[] = [
       inkSoft: "#332C52",
       title: "#FFF7D6",
     },
-    light: "#8F97D6",
+    light: "#B6B8E6",
   },
 ];
 

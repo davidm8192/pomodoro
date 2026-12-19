@@ -64,7 +64,8 @@ button:not(:disabled) {
 
 @layer base {
   :focus-visible {
-    outline: var(--u) solid var(--title);
+    /* Whatever sits on a different background sets --focus to suit it. */
+    outline: var(--u) solid var(--focus, var(--title));
     outline-offset: calc(var(--u) * 2);
   }
 }
@@ -127,6 +128,20 @@ button:not(:disabled) {
   }
 }
 
+/* A native checkbox drawn as pixels. Size it with a font size: it is 1.5em square. */
+@utility pixel-check {
+  appearance: none;
+  flex-shrink: 0;
+  width: 1.5em;
+  height: 1.5em;
+  background: var(--face) center / 75% no-repeat;
+  image-rendering: pixelated;
+  cursor: pointer;
+  &:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%233A2620' d='M0 4h2v1h1v1h1V5h1V3h1V2h1V1h1v2H7v1H6v2H5v1H4v1H3V7H2V6H1V5H0z'/%3E%3C/svg%3E");
+  }
+}
+
 /* Objects in the world. Sizes here are in art pixels, through --px. */
 @layer components {
   /* Focus shows as the glow and label below, instead of the usual outline. */
@@ -163,6 +178,11 @@ button:not(:disabled) {
     pointer-events: none;
   }
 
+  .world-label[data-side="below"] {
+    bottom: auto;
+    top: calc(100% + var(--px) * 3);
+  }
+
   .world-label[data-align="start"] {
     left: 0;
     translate: 0;
@@ -177,5 +197,36 @@ button:not(:disabled) {
   .world-object:hover .world-label,
   .world-object:focus-visible .world-label {
     visibility: visible;
+  }
+}
+
+/* Sliders and scrollbars in the same hand as everything else. */
+@layer components {
+  .pixel-range {
+    appearance: none;
+    height: 2.75rem;
+    background: linear-gradient(var(--ink-soft), var(--ink-soft)) center / 100% var(--u) no-repeat;
+    cursor: pointer;
+  }
+
+  .pixel-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.25rem;
+    height: 1.75rem;
+    background: var(--field);
+    border: var(--u) solid var(--wood-900);
+  }
+
+  .pixel-range::-moz-range-thumb {
+    width: 0.75rem;
+    height: 1.25rem;
+    background: var(--field);
+    border: var(--u) solid var(--wood-900);
+    border-radius: 0;
+  }
+
+  .pixel-scroll {
+    scrollbar-color: var(--ink) transparent;
+    scrollbar-width: thin;
   }
 }

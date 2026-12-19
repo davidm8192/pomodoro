@@ -6,10 +6,18 @@ export const SAVE_VERSION = 2;
 export const MINI_WINDOW_VIEWS = ["clock", "companion", "tasks"] as const;
 export type MiniWindowView = (typeof MINI_WINDOW_VIEWS)[number];
 
+export const PLAN_LIMITS = {
+  sessions: { min: 1, max: 12 },
+  focusMin: { min: 1, max: 180 },
+  breakMin: { min: 1, max: 60 },
+} as const;
+
+const within = ({ min, max }: { min: number; max: number }) => z.number().int().min(min).max(max);
+
 export const planSchema = z.object({
-  sessions: z.number().int().min(1).max(12),
-  focusMin: z.number().int().min(1).max(180),
-  breakMin: z.number().int().min(1).max(60),
+  sessions: within(PLAN_LIMITS.sessions),
+  focusMin: within(PLAN_LIMITS.focusMin),
+  breakMin: within(PLAN_LIMITS.breakMin),
 });
 
 export const placedItemSchema = z.object({

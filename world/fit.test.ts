@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SCENES, WORLD } from "@/content/scenes";
-import { fit } from "./fit";
+import { closeUpOf } from "./closeUp";
+import { fit, fitCloseUp } from "./fit";
 
 const SCREENS = [[1280, 720], [1440, 900], [1920, 1080], [768, 1024], [1211, 908], [375, 812], [320, 568], [900, 300]] as const;
 const DENSITIES = [1, 1.25, 1.5, 2, 3];
@@ -35,4 +36,15 @@ it("changes smoothly while the window is resized", () => {
 
 it("never shrinks below one device pixel", () => {
   expect(fit(200, 100, 1).px).toBe(1);
+});
+
+it("fills a small view with the companion and its desk", () => {
+  const area = closeUpOf(SCENES.cabin);
+  for (const [w, h] of [[300, 170], [240, 90], [500, 400]]) {
+    const { px, left, top } = fitCloseUp(w, h, 2, area);
+    expect(left + area.x * px).toBeGreaterThanOrEqual(-0.5);
+    expect(left + (area.x + area.w) * px).toBeLessThanOrEqual(w + 0.5);
+    expect(top + area.y * px).toBeGreaterThanOrEqual(-0.5);
+    expect(top + (area.y + area.h) * px).toBeLessThanOrEqual(h + 0.5);
+  }
 });

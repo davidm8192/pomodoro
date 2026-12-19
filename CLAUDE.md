@@ -37,7 +37,14 @@ Adding an item, theme or companion must only touch `content/` and `public/sprite
 - Put it inside `Stage` and adapt with `narrow:`, `short:` and `tiny:`. Don't use `sm:`/`md:` or `vh`/`vw` for layout: they measure the browser window, not the space the view has.
 - Check it at 1440×900, 900×420, 375×812 and 320×380. No scrolling, nothing clipped.
 - Paint control surfaces with `lift` and `face` (set `--tone`) so hover and focus match everywhere.
+- Use `Dialog`, `Section`, `NumberField`, `Select`, `Toggle` and `Tabs` from `ui/` for panels.
+- Set `--focus` on any new background so the keyboard focus ring stays visible.
+- Anything shown in the mini-window runs in another document: take `window` from `element.ownerDocument.defaultView`, and don't rely on `requestAnimationFrame` or the main page being visible.
 - Animate backdrops through data (`anim`, `driftMs`) and gate any other motion on `useCalmMotion()`.
+
+## Testing the mini-window
+
+Automated panes often block picture-in-picture, so test it in real Chrome or Firefox (151+). Safari gets the video clock in `platform/videoClock.ts`. To see that path in Chrome, delete `documentPictureInPicture` from `window` before the page loads.
 
 ## Data
 

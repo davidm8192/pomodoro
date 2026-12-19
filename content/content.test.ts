@@ -2,14 +2,16 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SAVE } from "@/core/save/schema";
 import { COMPANIONS } from "./companions";
-import { ITEMS } from "./items";
+import { ICONS, ITEMS } from "./items";
 import { SCENES } from "./scenes";
+import { SOUNDS } from "./sounds";
 import { THEMES } from "./themes";
 import type { SpriteDef } from "./types";
 
 /** Content is plain data, so mistakes in it are caught here rather than on screen. */
 
 const strips: SpriteDef[] = [
+  ...Object.values(ICONS),
   ...Object.values(ITEMS).map((item) => item.sprite),
   ...Object.values(COMPANIONS).flatMap((c) => [c.sheet, ...Object.values(c.wears ?? {}).map((w) => w.sprite)]),
 ];
@@ -74,4 +76,5 @@ it("never sells anything useful", () => {
 it("has the content a new save points at", () => {
   expect(COMPANIONS).toHaveProperty(DEFAULT_SAVE.profile.companionId);
   expect(THEMES).toHaveProperty(DEFAULT_SAVE.profile.themeId);
+  expect(SOUNDS).toHaveProperty(DEFAULT_SAVE.settings.alarmId);
 });

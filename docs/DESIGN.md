@@ -18,7 +18,7 @@ If a break ends while the user is in the shop, the bell rings and the mascot wal
 |---|---|
 | Alarm clock on desk | Pause, resume, skip |
 | Cabin window | Opens the floating mini-window. Shows the real time of day. |
-| Corkboard | Tasks and goals |
+| Corkboard | Tasks and goals. One note is pinned per open task, up to five. |
 | Radio | Ambience and playlist link |
 | Journal | Stats |
 | Wardrobe | Companion and theme |
@@ -53,7 +53,7 @@ In order of preference, when space runs out:
 1. **Reflow.** Turn a stack into a row, or let a box stretch.
 2. **Abbreviate.** Use the brief wording ("skip" for "skip to break") and keep the full wording for screen readers.
 3. **Drop decoration.** The subtitle and the peeking companion go before any control does.
-4. **Scroll.** A last resort, never the plan.
+4. **Scroll.** A last resort, never the plan. The exception is the middle of a dialog, where a list or settings can scroll while the title and buttons stay put.
 
 Never shrink text below 1rem, or a control below 36px wide and 44px high. (Objects in the room can be smaller, because the HUD has a full-size button for each.)
 
@@ -71,6 +71,10 @@ Scenes should breathe without asking for attention.
 ## Controls
 
 Pointing at or focusing a control lifts it one pixel and lightens its face (`lift` and `face` in `app/globals.css`). Pressing sets it back down. Hover effects apply only to real pointers, since on touch screens they stick after a tap.
+
+## Themes
+
+A theme is data: seven colours plus an optional `light`, which is multiplied over the world so one set of art suits every time of day. The timer digits sit above the light so they always glow. Tests check that text stays readable in every theme.
 
 ## Colour
 
@@ -109,6 +113,9 @@ Wall and floor tiles extend past the 320×180 stage to fill any window shape.
 | Video-style mini-window (display only) | Safari, which lacks the API | 2 |
 | Desktop companion on your screen | macOS, Windows | 6 |
 
+- The mini-window shares the page's state and shows a close-up of the user's own cabin. Squeezed very small, it keeps only the clock.
+- Closing or refreshing the main tab closes it. The browser decides where it appears.
+- Alarms ring only when time runs out, never after a skip or for something that ended while the computer slept. The tune rises for a break and falls for a return to study.
 - Browsers only open the window after a click, so **the Start button opens it** when that setting is on.
 - Chrome can also open it automatically on tab switch, but only while our own audio is audibly playing. Turning on cabin ambience therefore enables auto-follow. Playlist embeds don't count.
 

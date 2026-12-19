@@ -5,6 +5,7 @@ import { ITEMS } from "@/content/items";
 import type { BehaviorId, CompanionDef, CompanionPose, DisplayId, Point, SceneDef } from "@/content/types";
 import type { PlacedItem as Placement } from "@/core/save/schema";
 import Backdrop from "./Backdrop";
+import { seatIn } from "./closeUp";
 import Companion from "./Companion";
 import PlacedItem, { type Interaction } from "./PlacedItem";
 import { px } from "./Sprite";
@@ -15,8 +16,9 @@ interface SceneViewProps {
   layout?: readonly Placement[];
   companion: CompanionDef;
   pose: CompanionPose;
-  interact: (behavior: BehaviorId) => Interaction;
-  displays: Record<DisplayId, ReactNode>;
+  /** What an object offers. Returning nothing leaves it as scenery. */
+  interact: (behavior: BehaviorId) => Interaction | undefined;
+  displays?: Record<DisplayId, ReactNode>;
 }
 
 /** Lower numbers are drawn first: walls, then rugs, then whatever stands furthest back. */
@@ -39,10 +41,7 @@ export default function SceneView({ scene, layout, companion, pose, interact, di
       return [{ placed, item, at, depth }];
     });
 
-    const host = scene.companionSeat ? byId.get(scene.companionSeat) : undefined;
-    const anchor = host && ITEMS[host.itemId].anchors?.seat;
-    const seat = host && anchor && { x: host.x + anchor.x, y: host.y + anchor.y };
-    return { items: items.sort((a, b) => a.depth - b.depth), seat };
+    return { items: items.sort((a, b) => a.depth - b.depth), seat: seatIn(scene, placements) };
   }, [scene, layout]);
 
   const behindSeat = items.filter((entry) => !seat || entry.depth <= seat.y);
@@ -56,7 +55,7 @@ export default function SceneView({ scene, layout, companion, pose, interact, di
       flip={placed.flip}
       interaction={item.behavior && interact(item.behavior)}
     >
-      {item.display && displays[item.display]}
+      {item.display && displays?.[item.display]}
     </PlacedItem>
   );
 

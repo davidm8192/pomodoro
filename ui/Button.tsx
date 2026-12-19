@@ -1,12 +1,16 @@
 import type { ComponentProps } from "react";
 
 interface ButtonProps extends ComponentProps<"button"> {
-  tone?: "default" | "quiet";
-  size?: "small" | "default";
+  tone?: "default" | "quiet" | "dark";
+  size?: "icon" | "small" | "default";
 }
 
-const TONES = { default: "[--tone:var(--button)]", quiet: "[--tone:var(--panel)]" };
-const SIZES = { small: "px-4 py-1.5 text-lg narrow:px-3 narrow:text-base", default: "px-10 py-2 text-2xl short:py-1 short:text-xl" };
+const TONES = { default: "[--tone:var(--button)]", quiet: "[--tone:var(--panel)]", dark: "[--tone:var(--ink)]" };
+const SIZES = {
+  icon: "grid min-w-11 place-items-center",
+  small: "px-4 py-1.5 text-lg narrow:px-3 narrow:text-base",
+  default: "px-10 py-2 text-2xl short:py-1 short:text-xl",
+};
 
 export default function Button({ tone = "default", size = "default", className = "", ...props }: ButtonProps) {
   return (
