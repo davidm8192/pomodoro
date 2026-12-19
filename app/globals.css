@@ -1,22 +1,95 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-press-start: var(--font-press-start-2p), cursive;
+  --font-press-start: var(--font-press-start-2p), monospace;
   --font-pixelify: var(--font-pixelify-sans), sans-serif;
   --tracking-title: 0.25em;
+
+  --color-sky: var(--sky);
+  --color-panel: var(--panel);
+  --color-field: var(--field);
+  --color-button: var(--button);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-title: var(--title);
+
+  --color-wood-900: var(--wood-900);
+  --color-wood-700: var(--wood-700);
+  --color-wood-500: var(--wood-500);
+  --color-wood-400: var(--wood-400);
+  --color-wood-300: var(--wood-300);
+  --color-wood-200: var(--wood-200);
 }
 
 :root {
-  --color1: #C7E9FF;
-  --color2: #FFF7B1;
-  --color3: #B2DA9C;
-  --color4: #D9D39B;
-  --title-color: #000000;
-  --label-color1: #5D4237;
-  --label-color2: #47573E;
+  /* Theme colours. Defaults for first paint; applyTheme() sets the chosen theme. */
+  --sky: #C7E9FF;
+  --panel: #FFF7B1;
+  --field: #B2DA9C;
+  --button: #D9D39B;
+  --ink: #5D4237;
+  --ink-soft: #47573E;
+  --title: #000000;
+
+  --wood-900: #3A2620;
+  --wood-700: #5D4237;
+  --wood-500: #8A5A3C;
+  --wood-400: #B07A4E;
+  --wood-300: #D2A06D;
+  --wood-200: #EBCB98;
+
+  /* One "pixel" of panel artwork. The world uses --px, set by Stage. */
+  --u: 4px;
+
+  /* Old names, removed once the last old component goes. */
+  --color1: var(--sky);
+  --color2: var(--panel);
+  --color3: var(--field);
+  --color4: var(--button);
+  --title-color: var(--title);
+  --label-color1: var(--ink);
+  --label-color2: var(--ink-soft);
 }
 
 body {
-  color: var(--title-color);
-  background: var(--color1);
+  color: var(--title);
+  background: var(--sky);
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: var(--u) solid var(--title);
+  outline-offset: calc(var(--u) * 2);
+}
+
+/*
+ * A box with a stepped, one-pixel outline instead of rounded corners.
+ * The outline sits outside the box, so leave one --u around it.
+ */
+@utility pixel-box {
+  box-shadow:
+    0 calc(var(--u) * -1) 0 0 var(--edge, var(--wood-900)),
+    0 var(--u) 0 0 var(--edge, var(--wood-900)),
+    calc(var(--u) * -1) 0 0 0 var(--edge, var(--wood-900)),
+    var(--u) 0 0 0 var(--edge, var(--wood-900));
+}
+
+/* A hard, offset shadow that follows the stepped outline. */
+@utility hard-shadow {
+  filter: drop-shadow(0 var(--u) 0 rgb(58 38 32 / 0.35));
+}
+
+/* Lifts by one pixel on hover and focus, presses in when clicked. */
+@utility lift {
+  &:hover:not(:disabled),
+  &:focus-visible {
+    transform: translateY(calc(var(--u) * -1));
+  }
+  &:active:not(:disabled) {
+    transform: translateY(0);
+    filter: none;
+  }
 }

@@ -14,7 +14,7 @@ Keep ESLint on 9 and TypeScript on 6.0 until `eslint-config-next` supports newer
 |---|---|---|
 | `core/` | Timer, economy and save rules. Plain TypeScript, no React or DOM. Current time is always a parameter. | nothing else here |
 | `content/` | Data only: scenes, items, companions, themes, copy | `core` |
-| `platform/` | Browser adapters: storage, worker ticker, tab title | `core` |
+| `platform/` | Browser adapters: storage, worker ticker, theme, tab title | `core`, `content` |
 | `stores/` | Zustand stores joining the above | `core`, `content`, `platform` |
 | `ui/` | Generic controls | `content` |
 | `world/` | Stage, sprites, scenes, companion | all but `features` |
