@@ -9,17 +9,25 @@ import type { SpriteDef } from "./types";
 
 /** Content is plain data, so mistakes in it are caught here rather than on screen. */
 
-const sprites: SpriteDef[] = [
+const strips: SpriteDef[] = [
   ...Object.values(ITEMS).map((item) => item.sprite),
   ...Object.values(COMPANIONS).flatMap((c) => [c.sheet, ...Object.values(c.wears ?? {}).map((w) => w.sprite)]),
-  ...Object.values(SCENES).flatMap((scene) => scene.backdrop.flatMap((layer) => layer.sprite ?? [])),
 ];
+const backdrops = Object.values(SCENES).flatMap((scene) => scene.backdrop.flatMap((layer) => layer.sprite ?? []));
 
-it.each(sprites.map((s) => [s.src, s] as const))("%s exists at its declared size", (_, sprite) => {
-  const path = `public${sprite.src}`;
+function expectSize({ src }: SpriteDef, size: [number, number]) {
+  const path = `public${src}`;
   expect(existsSync(path)).toBe(true);
   const png = readFileSync(path);
-  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([sprite.w * (sprite.frames ?? 1), sprite.h]);
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual(size);
+}
+
+it.each(strips.map((s) => [s.src, s] as const))("%s holds its frames side by side", (_, sprite) => {
+  expectSize(sprite, [sprite.w * (sprite.frames ?? 1), sprite.h]);
+});
+
+it.each(backdrops.map((s) => [s.src, s] as const))("%s stacks its frames", (_, sprite) => {
+  expectSize(sprite, [sprite.w, sprite.h * (sprite.frames ?? 1)]);
 });
 
 describe.each(Object.values(SCENES))("scene $id", (scene) => {
@@ -44,6 +52,12 @@ describe.each(Object.values(SCENES))("scene $id", (scene) => {
 });
 
 it("only animates frames that exist", () => {
+  for (const { anim, sprite } of [
+    ...Object.values(ITEMS),
+    ...Object.values(SCENES).flatMap((scene) => scene.backdrop),
+  ]) {
+    for (const { frame } of anim ?? []) expect(frame).toBeLessThan(sprite?.frames ?? 1);
+  }
   for (const companion of Object.values(COMPANIONS)) {
     for (const anim of Object.values(companion.animations)) {
       for (const { frame } of anim) expect(frame).toBeLessThan(companion.sheet.frames ?? 1);

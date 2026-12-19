@@ -122,18 +122,28 @@ sprites["door-shop"] = Canvas.sheet([shopDoor(false), shopDoor(true)]);
 
 // --- Wall items -----------------------------------------------------------------
 
-const windowSprite = new Canvas(40, 34);
-windowSprite.box(1, 0, 38, 31, W[300]).box(4, 3, 32, 25, "#A9DCF7");
-windowSprite.rect(5, 4, 30, 8, "#C7E9FF");
-windowSprite.ellipse(12, 10, 4, 2, "#FFFFFF").ellipse(15, 9, 3, 2, "#FFFFFF").ellipse(28, 8, 3, 1.5, "#FFFFFF");
-for (let x = 5; x < 35; x++) {
-  const far = 19 + Math.round(Math.sin(x / 4) * 2);
-  const near = 23 + Math.round(Math.sin(x / 5 + 2));
-  windowSprite.rect(x, far, 1, 27 - far, "#8CC6A0").rect(x, near, 1, 27 - near, "#6FAE7C");
+// The clouds outside cross the panes and come round again, one pixel a frame.
+const WINDOW_FRAMES = 44;
+function cabinWindow(drift) {
+  const c = new Canvas(40, 34);
+  c.box(1, 0, 38, 31, W[300]).box(4, 3, 32, 25, "#A9DCF7").rect(5, 4, 30, 8, "#C7E9FF");
+  const puff = (x, y, rx, ry) => {
+    const at = ((x + drift + 8) % WINDOW_FRAMES) - 8;
+    const sky = new Canvas(40, 34).ellipse(at, y, rx, ry, "#FFFFFF");
+    for (let j = 4; j < 27; j++) for (let i = 5; i < 35; i++) if (sky.has(i, j)) c.set(i, j, "#FFFFFF");
+  };
+  puff(12, 10, 4, 2);
+  puff(15, 9, 3, 2);
+  puff(31, 8, 3, 1.5);
+  for (let x = 5; x < 35; x++) {
+    const far = 19 + Math.round(Math.sin(x / 4) * 2);
+    const near = 23 + Math.round(Math.sin(x / 5 + 2));
+    c.rect(x, far, 1, 27 - far, "#8CC6A0").rect(x, near, 1, 27 - near, "#6FAE7C");
+  }
+  c.rect(19, 4, 2, 23, W[300]).rect(5, 15, 30, 1, W[300]);
+  return c.rect(2, 1, 36, 1, W[200]).box(0, 30, 40, 4, W[400]).rect(1, 31, 38, 1, W[200]);
 }
-windowSprite.rect(19, 4, 2, 23, W[300]).rect(5, 15, 30, 1, W[300]);
-windowSprite.rect(2, 1, 36, 1, W[200]).box(0, 30, 40, 4, W[400]).rect(1, 31, 38, 1, W[200]);
-sprites.window = windowSprite;
+sprites.window = Canvas.sheet(Array.from({ length: WINDOW_FRAMES }, (_, i) => cabinWindow(i)));
 
 const cork = new Canvas(52, 50);
 cork.box(0, 0, 52, 50, "#E9A755").rect(1, 1, 50, 1, "#F7C884").box(4, 4, 44, 42, "#C79A5E", "#7A5733");
@@ -234,26 +244,78 @@ sprites.bookshelf = shelf;
 
 // --- Outside -------------------------------------------------------------------------
 
-const cloud = (w, h, blobs) => {
-  const c = new Canvas(w, h);
-  for (const [x, y, rx, ry] of blobs) c.ellipse(x, y + 1, rx + 0.4, ry + 0.4, "#E3F4FF");
-  for (const [x, y, rx, ry] of blobs) c.ellipse(x, y, rx + 0.4, ry - 0.2, "#FFFFFF");
-  return c;
-};
-sprites["cloud-large"] = cloud(56, 20, [[14, 12, 12, 5], [28, 9, 13, 8], [42, 12, 12, 5]]);
-sprites["cloud-small"] = cloud(34, 13, [[10, 8, 8, 3.5], [19, 6, 9, 5], [26, 8, 6, 3]]);
+const LARGE = [[14, 12, 12, 5], [28, 9, 13, 8], [42, 12, 12, 5]];
+const SMALL = [[10, 8, 8, 3.5], [19, 6, 9, 5], [26, 8, 6, 3]];
 
-const grass = new Canvas(64, 24);
-grass.rect(0, 3, 64, 21, "#9CCB86").rect(0, 8, 64, 16, "#8ABD77");
-for (let x = 0; x < 64; x++) {
-  const h = [0, 2, 1, 0, 1, 3, 1, 0][(x * 5) % 8];
-  grass.rect(x, 3 - h, 1, h + 1, "#B2DA9C");
-  if ((x * 11) % 17 === 0) grass.rect(x, 12 + (x % 7), 1, 2, "#B2DA9C");
+/** A strip of clouds that repeats sideways, so it can drift forever. */
+function clouds(width, height, placed, fill, shade) {
+  const c = new Canvas(width, height);
+  for (const [blobs, dx, dy] of placed) {
+    for (const [x, y, rx, ry] of blobs) c.ellipse(x + dx, y + dy + 1, rx + 0.4, ry + 0.4, shade);
+    for (const [x, y, rx, ry] of blobs) c.ellipse(x + dx, y + dy, rx + 0.4, ry - 0.2, fill);
+  }
+  return c;
 }
-for (const [x, y, c] of [[9, 14, "#FFFFFF"], [37, 18, CREAM], [52, 12, "#F0A9C8"]]) {
-  grass.set(x, y - 1, c).set(x - 1, y, c).set(x + 1, y, c).set(x, y + 1, c).set(x, y, "#E8C35A");
+sprites["clouds-near"] = clouds(304, 72, [[LARGE, 18, 10], [LARGE, 222, 46], [SMALL, 128, 38]], "#FFFFFF", "#E3F4FF");
+sprites["clouds-far"] = clouds(232, 56, [[SMALL, 20, 34], [SMALL, 168, 4], [SMALL, 104, 22]], "#EAF6FF", "#DBF0FF");
+
+// Grass with a gust of wind rolling through it. Each frame moves the gust along,
+// and the last frame leads back into the first.
+const MEADOW = 192;
+const WIND_FRAMES = 48;
+const GUSTS = [{ at: 0, width: 13, strength: 1 }, { at: 104, width: 8, strength: 0.75 }];
+const scatter = (n) => Math.abs(Math.sin(n * 127.1 + 3.7) * 43758.5453) % 1;
+
+/** How hard the wind blows at a column: 0 is still, 1 is the heart of a gust. */
+function wind(x, frame) {
+  return Math.max(...GUSTS.map(({ at, width, strength }) => {
+    const centre = at + (frame * MEADOW) / WIND_FRAMES;
+    const away = ((((x - centre) % MEADOW) + MEADOW * 1.5) % MEADOW) - MEADOW / 2;
+    return strength * Math.exp(-((away / width) ** 2));
+  }));
 }
-sprites.grass = grass;
+
+function meadow(frame) {
+  const c = new Canvas(MEADOW, 24);
+  const put = (x, y, hex) => c.set(((x % MEADOW) + MEADOW) % MEADOW, y, hex);
+  c.rect(0, 5, MEADOW, 19, "#9CCB86").rect(0, 10, MEADOW, 14, "#8ABD77");
+
+  for (let x = 0; x < MEADOW; x++) {
+    const height = Math.floor(scatter(x) ** 2 * 5);
+    const blow = wind(x, frame);
+    for (let h = 0; h <= height; h++) {
+      // Tips bend furthest.
+      const lean = h >= 2 && blow > 0.75 && h === height ? 2 : h >= 1 && blow > 0.3 ? 1 : 0;
+      put(x + lean, 5 - h, "#B2DA9C");
+    }
+    // The field catches the light as the gust passes.
+    if (blow > 0.55 && scatter(x + 500) > 0.6) put(x, 7 + Math.floor(scatter(x + 900) * 5), "#B2DA9C");
+  }
+
+  for (let i = 0; i < 12; i++) {
+    const x = i * 16 + Math.floor(scatter(i + 40) * 10);
+    const y = 13 + Math.floor(scatter(i + 70) * 7);
+    const lean = wind(x, frame) > 0.35 ? 1 : 0;
+    put(x, y + 1, "#B2DA9C");
+    put(x + lean, y, "#B2DA9C");
+  }
+
+  const PETALS = ["#FFFFFF", CREAM, "#F0A9C8"];
+  for (let i = 0; i < 9; i++) {
+    const x = 8 + i * 21 + Math.floor(scatter(i) * 9);
+    const y = 11 + Math.floor(scatter(i + 20) * 7);
+    const blow = wind(x, frame);
+    const lean = blow > 0.7 ? 2 : blow > 0.25 ? 1 : 0;
+    const petal = PETALS[i % 3];
+    put(x, y + 4, "#5F9B58");
+    put(x + Math.min(lean, 1), y + 3, "#5F9B58");
+    put(x + lean, y + 2, "#5F9B58");
+    for (const [dx, dy] of [[0, -1], [-1, 0], [1, 0], [0, 1]]) put(x + lean + dx, y + dy, petal);
+    put(x + lean, y, "#E8A94A");
+  }
+  return c;
+}
+sprites.grass = Canvas.stack(Array.from({ length: WIND_FRAMES }, (_, i) => meadow(i)));
 
 for (const [name, canvas] of Object.entries(sprites)) {
   writeFileSync(new URL(`${name}.png`, outDir), canvas.toPng());

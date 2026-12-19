@@ -28,7 +28,7 @@ export default function Dialog({ open, title, onClose, children }: DialogProps) 
       aria-label={title}
       className="m-auto max-w-md bg-transparent p-2 backdrop:bg-wood-900/50"
     >
-      <Panel className="flex flex-col items-center gap-4 p-8 text-center font-pixelify">
+      <Panel className="flex flex-col items-center gap-4 p-8 text-center narrow:p-5 font-pixelify">
         <h2 className="text-3xl font-bold tracking-widest">{title}</h2>
         {children}
       </Panel>

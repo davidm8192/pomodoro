@@ -1,4 +1,4 @@
-import { sprite } from "./items";
+import { everyFrame, sprite } from "./items";
 import type { SceneDef, SceneId } from "./types";
 
 /** The world's size in art pixels. Everything is placed on this grid. */
@@ -10,22 +10,22 @@ export const SCENES: Record<SceneId, SceneDef> = {
   outside: {
     id: "outside",
     name: "Outside",
+    focus: { x: 80, w: 160 },
     backdrop: [
       { from: "top", to: "bottom", color: "var(--sky)" },
-      { from: 168, to: "bottom", color: "#8ABD77" },
-      { from: 156, to: 180, sprite: sprite("grass", 64, 24) },
+      { from: 18, to: 74, sprite: sprite("clouds-far", 232, 56), driftMs: 1000 },
+      { from: 36, to: 108, sprite: sprite("clouds-near", 304, 72), driftMs: 480 },
+      { from: 180, to: "bottom", color: "#8ABD77" },
+      { from: 156, to: 180, sprite: sprite("grass", 192, 24, 48), anim: everyFrame(48, 130) },
     ],
-    defaultLayout: [
-      { instanceId: "cloud-1", itemId: "cloud-large", x: 14, y: 46 },
-      { instanceId: "cloud-2", itemId: "cloud-small", x: 268, y: 34 },
-      { instanceId: "cloud-3", itemId: "cloud-large", x: 244, y: 92 },
-      { instanceId: "cloud-4", itemId: "cloud-small", x: 34, y: 112 },
-    ],
+    defaultLayout: [],
     openDuring: ["idle"],
   },
   cabin: {
     id: "cabin",
     name: "Cabin",
+    // The timer sign and the desk.
+    focus: { x: 58, w: 204 },
     backdrop: [
       { from: "top", to: FLOOR_Y, sprite: sprite("wall", 96, 24) },
       { from: FLOOR_Y, to: "bottom", sprite: sprite("floor", 96, 32) },

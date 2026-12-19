@@ -1,7 +1,10 @@
 import type { PlacedItem } from "@/core/save/schema";
 import type { Phase, TimerStatus } from "@/core/timer/types";
 
-/** A PNG holding one or more equal frames side by side. Sizes are in art pixels. */
+/**
+ * A PNG holding one or more equal frames. Sizes are in art pixels. Frames sit
+ * side by side, or one above another for backdrops, which repeat sideways.
+ */
 export interface SpriteDef {
   src: string;
   w: number;
@@ -30,6 +33,7 @@ export interface ItemDef {
   name: string;
   zone: Zone;
   sprite: SpriteDef;
+  anim?: Anim;
   /** Space taken up when arranging the room. */
   footprint: { w: number; h: number };
   /** Lies flat, like a rug, so everything else on the floor is drawn over it. */
@@ -70,6 +74,9 @@ export interface BackdropLayer {
   to: number | "bottom";
   color?: string;
   sprite?: SpriteDef;
+  anim?: Anim;
+  /** Moves the pattern sideways forever: milliseconds per art pixel. */
+  driftMs?: number;
 }
 
 export type SceneId = "outside" | "cabin";
@@ -77,6 +84,8 @@ export type SceneId = "outside" | "cabin";
 export interface SceneDef {
   id: SceneId;
   name: string;
+  /** Columns that must stay in view in a narrow window. The sides are cropped to them. */
+  focus: { x: number; w: number };
   backdrop: readonly BackdropLayer[];
   defaultLayout: readonly PlacedItem[];
   /** The placed item whose `seat` anchor the companion uses. */

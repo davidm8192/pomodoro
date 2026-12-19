@@ -1,25 +1,39 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { WORLD } from "@/content/scenes";
-import { fit, type Fit } from "./fit";
+import { fit, type Fit, type Focus } from "./fit";
+
+type View = Pick<Fit, "visible" | "devicePixels">;
+
+const ViewContext = createContext<View>({ visible: { from: 0, to: WORLD.w }, devicePixels: 1 });
+
+/** How the world is currently shown: which columns are on screen, and at what scale. */
+export const useView = () => useContext(ViewContext);
 
 interface StageProps {
+  focus: Focus;
   /** Placed on the pixel grid, inside the 320×180 world. */
   world: ReactNode;
   /** Ordinary interface laid over the whole stage. It can still read --px. */
   children?: ReactNode;
 }
 
-export default function Stage({ world, children }: StageProps) {
+/**
+ * Fits the world to whatever space it is given, and is the size container that
+ * `narrow:`, `short:` and `tiny:` respond to. Sizes come from this element, not
+ * the browser window, so the same views work in a floating window too.
+ */
+export default function Stage({ focus, world, children }: StageProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState<Fit | null>(null);
+  const [box, setBox] = useState<{ width: number; height: number; dpr: number } | null>(null);
 
   useLayoutEffect(() => {
     const element = ref.current;
     const view = element?.ownerDocument.defaultView;
     if (!element || !view) return;
-    const measure = () => setSize(fit(element.clientWidth, element.clientHeight, view.devicePixelRatio));
+    const measure = () =>
+      setBox({ width: element.clientWidth, height: element.clientHeight, dpr: view.devicePixelRatio });
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
@@ -30,14 +44,16 @@ export default function Stage({ world, children }: StageProps) {
     };
   }, []);
 
+  const size = box && fit(box.width, box.height, box.dpr, focus);
+
   return (
     <div
       ref={ref}
-      className="relative h-dvh w-full overflow-clip"
+      className="@container-size/stage relative h-dvh w-full overflow-clip"
       style={{ "--px": `${size?.px ?? 1}px` } as CSSProperties}
     >
       {size && (
-        <>
+        <ViewContext value={size}>
           <div
             className="absolute"
             style={{
@@ -50,7 +66,7 @@ export default function Stage({ world, children }: StageProps) {
             {world}
           </div>
           {children}
-        </>
+        </ViewContext>
       )}
     </div>
   );

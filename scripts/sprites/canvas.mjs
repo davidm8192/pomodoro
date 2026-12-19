@@ -113,6 +113,13 @@ export class Canvas {
     return out;
   }
 
+  /** Frames one above another, for backgrounds that also repeat sideways. */
+  static stack(frames) {
+    const out = new Canvas(frames[0].width, frames[0].height * frames.length);
+    frames.forEach((frame, i) => out.paste(frame, 0, i * frame.height));
+    return out;
+  }
+
   toPng() {
     return encodePng(this.width, this.height, this.rgba);
   }

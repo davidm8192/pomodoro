@@ -1,4 +1,4 @@
-import type { ItemDef, SpriteDef } from "./types";
+import type { Anim, ItemDef, SpriteDef } from "./types";
 
 export const sprite = (name: string, w: number, h: number, frames?: number): SpriteDef => ({
   src: `/sprites/${name}.png`,
@@ -6,6 +6,10 @@ export const sprite = (name: string, w: number, h: number, frames?: number): Spr
   h,
   frames,
 });
+
+/** Every frame in order, each held for the same time. */
+export const everyFrame = (frames: number, ms: number): Anim =>
+  Array.from({ length: frames }, (_, frame) => ({ frame, ms }));
 
 const DEFS: ItemDef[] = [
   // Fixtures
@@ -73,7 +77,8 @@ const DEFS: ItemDef[] = [
     id: "window",
     name: "window",
     zone: "wall",
-    sprite: sprite("window", 40, 34),
+    sprite: sprite("window", 40, 34, 44),
+    anim: everyFrame(44, 1400),
     footprint: { w: 40, h: 34 },
     behavior: "window",
     starter: true,
@@ -85,9 +90,6 @@ const DEFS: ItemDef[] = [
   { id: "plant", name: "potted plant", zone: "floor", sprite: sprite("plant", 20, 32), footprint: { w: 14, h: 6 }, starter: true },
   { id: "rug", name: "round rug", zone: "floor", sprite: sprite("rug", 100, 16), footprint: { w: 100, h: 16 }, flat: true, starter: true },
 
-  // Outside
-  { id: "cloud-large", name: "cloud", zone: "wall", sprite: sprite("cloud-large", 56, 20), footprint: { w: 56, h: 20 }, fixed: true },
-  { id: "cloud-small", name: "cloud", zone: "wall", sprite: sprite("cloud-small", 34, 13), footprint: { w: 34, h: 13 }, fixed: true },
 ];
 
 export const ITEMS: Record<string, ItemDef> = Object.fromEntries(DEFS.map((def) => [def.id, def]));

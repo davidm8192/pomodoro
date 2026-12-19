@@ -29,12 +29,48 @@ Functional objects are free and always owned. The shop sells only decoration and
 
 ## Rules for every future change
 
-1. **One pixel grid.** The world is **320×180** art pixels, scaled in whole device pixels. The existing mascot is exactly 37×34 and the gear 21×21 once downsampled, and the mockup proportions match this size. No rotated or fractionally scaled sprites. This replaces the mockup's mix of pixel sizes and the mascot's 8° tilt.
+1. **One pixel grid.** The world is **320×180** art pixels, scaled in whole device pixels. The existing mascot is exactly 37×34 and the gear 21×21 once downsampled, and the mockup proportions match this size. No rotated or fractionally scaled sprites. The one exception is slow background drift, which moves by whole device pixels because whole art pixels would visibly tick. This replaces the mockup's mix of pixel sizes and the mascot's 8° tilt.
 2. **Interactive means outlined.** Dark pixel outline, 1px lift and a name label on hover or focus. The current green arrows on cream are only about 1.4:1 contrast (3:1 is the target), so they get the outline too.
-3. **Quiet while studying, lively on breaks.** During study, at most two things move. Rewards, parcels and celebrations wait for the break.
+3. **Quiet while studying, lively on breaks.** During study, at most two things move besides the countdown: today, the companion and the clouds in the window. Rewards, parcels and celebrations wait for the break.
 4. **Never punish.** No lost streaks and no decay.
 5. **Every object has a plain equivalent.** Objects are real buttons, reachable by keyboard. Respect reduced motion and offer a readable-font option.
 6. **World is pixels, panels are readable.** Press Start 2P for digits, Pixelify Sans for labels. Panels keep the cream/green/tan look, but with stepped pixel corners and hard shadows instead of soft rounded ones.
+
+## Small windows
+
+The app is often a thin strip beside someone's work, so small is a normal size, not an edge case. Everything must be usable without scrolling down to 320×380.
+
+Sizes are measured on the `Stage`, not the browser window, so the same views work inside a floating window. There are three size classes, usable as Tailwind variants:
+
+| Class | When | What changes |
+|---|---|---|
+| `narrow:` | under 40rem wide | Panels fill the width, labels use their brief form |
+| `short:` | under 42rem high | Stacks become rows, decoration shrinks |
+| `tiny:` | under 24rem high | Only what's needed to use the screen |
+
+In order of preference, when space runs out:
+
+1. **Reflow.** Turn a stack into a row, or let a box stretch.
+2. **Abbreviate.** Use the brief wording ("skip" for "skip to break") and keep the full wording for screen readers.
+3. **Drop decoration.** The subtitle and the peeking companion go before any control does.
+4. **Scroll.** A last resort, never the plan.
+
+Never shrink text below 1rem, or a control below 36px wide and 44px high. (Objects in the room can be smaller, because the HUD has a full-size button for each.)
+
+**The room** shows in full whenever art pixels can be at least 2px. Below that it zooms in on the scene's `focus` columns and crops the sides. Objects mostly out of view become plain scenery, so whatever they do must also have a button in the HUD. Object labels grow inwards near an edge.
+
+## Living backgrounds
+
+Scenes should breathe without asking for attention.
+
+- **One cause, many effects.** Outside, a single gust rolls through: grass tips bend, flowers lean and the field catches the light, in order. Nothing wiggles on its own.
+- **Slow.** Gusts take about six seconds to cross. Near clouds move about two art pixels a second and far ones half that.
+- **Seamless.** Loops end where they begin, with no visible restart.
+- **Optional.** Reduced motion stops all of it, and every scene must look complete standing still.
+
+## Controls
+
+Pointing at or focusing a control lifts it one pixel and lightens its face (`lift` and `face` in `app/globals.css`). Pressing sets it back down. Hover effects apply only to real pointers, since on touch screens they stick after a tap.
 
 ## Colour
 

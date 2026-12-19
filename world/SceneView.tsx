@@ -2,8 +2,9 @@
 
 import { useMemo, type ReactNode } from "react";
 import { ITEMS } from "@/content/items";
-import type { BackdropLayer, BehaviorId, CompanionDef, CompanionPose, DisplayId, Point, SceneDef } from "@/content/types";
+import type { BehaviorId, CompanionDef, CompanionPose, DisplayId, Point, SceneDef } from "@/content/types";
 import type { PlacedItem as Placement } from "@/core/save/schema";
+import Backdrop from "./Backdrop";
 import Companion from "./Companion";
 import PlacedItem, { type Interaction } from "./PlacedItem";
 import { px } from "./Sprite";
@@ -16,27 +17,6 @@ interface SceneViewProps {
   pose: CompanionPose;
   interact: (behavior: BehaviorId) => Interaction;
   displays: Record<DisplayId, ReactNode>;
-}
-
-function Backdrop({ layer }: { layer: BackdropLayer }) {
-  const { from, to, color, sprite } = layer;
-  return (
-    <div
-      className="pointer-events-none absolute bg-repeat [image-rendering:pixelated]"
-      style={{
-        // Reaches past the world on both sides so any window shape is filled.
-        left: "-100vw",
-        right: "-100vw",
-        top: from === "top" ? "-100vh" : px(from),
-        bottom: to === "bottom" ? "-100vh" : `calc(100% - ${px(to)})`,
-        backgroundColor: color,
-        backgroundImage: sprite && `url(${sprite.src})`,
-        backgroundSize: sprite && `${px(sprite.w)} ${px(sprite.h)}`,
-        // Keeps the pattern aligned to the world rather than to the window.
-        backgroundPosition: `100vw ${from === "top" ? "bottom" : "top"}`,
-      }}
-    />
-  );
 }
 
 /** Lower numbers are drawn first: walls, then rugs, then whatever stands furthest back. */

@@ -3,7 +3,7 @@ export const APP_TITLE = "Pomodoro Time!";
 export const MENU = {
   TITLE: "POMODORO",
   SUBTITLE: "TIME!",
-  MINUTES: "minutes",
+  MINUTES: { full: "minutes", brief: "min" },
   START: "start",
 } as const;
 
@@ -25,6 +25,7 @@ export const TIMER = {
   PAUSE: "pause",
   RESUME: "resume",
   BEGIN: "begin",
+  SKIP: "skip",
   SKIP_TO_BREAK: "skip to break",
   SKIP_TO_STUDY: "skip to study",
   FINISH: "finish session",

@@ -21,9 +21,9 @@ export default function CabinHud() {
       <p role="status" className="sr-only">
         {statusText(timer)}
       </p>
-      <div className="absolute inset-x-0 bottom-6 z-20 flex flex-wrap items-center justify-center gap-x-6 gap-y-4 px-4">
+      <div className="absolute inset-x-0 bottom-6 z-20 flex flex-wrap items-center justify-center gap-x-6 gap-y-4 px-4 narrow:gap-x-4 short:bottom-3">
         {"round" in timer && (
-          <p className="pixel-box bg-wood-900 px-4 py-1.5 font-pixelify text-lg tracking-wider text-panel">
+          <p className="pixel-box bg-wood-900 px-4 py-1.5 font-pixelify text-lg tracking-wider text-panel narrow:px-3 narrow:text-base short:narrow:sr-only">
             {TIMER.SESSION(timer.round, timer.plan.sessions)}
           </p>
         )}
@@ -33,8 +33,9 @@ export default function CabinHud() {
           </Button>
         )}
         {skip && (
-          <Button size="small" onClick={() => timerStore.getState().skip()}>
-            {skip}
+          <Button size="small" aria-label={skip} onClick={() => timerStore.getState().skip()}>
+            <span className="narrow:hidden">{skip}</span>
+            <span className="hidden narrow:inline">{TIMER.SKIP}</span>
           </Button>
         )}
         <Button size="small" onClick={requestExit}>
@@ -43,7 +44,7 @@ export default function CabinHud() {
       </div>
       <Dialog open={dialogOpen} title={EXIT_DIALOG.TITLE} onClose={() => setDialogOpen(false)}>
         <p className="text-xl">{EXIT_DIALOG.BODY}</p>
-        <div className="flex gap-6 pt-2">
+        <div className="flex flex-wrap justify-center gap-6 pt-2">
           <Button size="small" onClick={() => setDialogOpen(false)}>
             {EXIT_DIALOG.CANCEL}
           </Button>

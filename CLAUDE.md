@@ -27,10 +27,17 @@ Adding an item, theme or companion must only touch `content/` and `public/sprite
 
 1. **One pixel grid.** The world is 320×180 art pixels at a whole-device-pixel scale. Size and position everything in art pixels through `--px`. No rotated or fractionally scaled sprites.
 2. **Interactive means outlined.** Dark outline, 1px lift and a name label on hover or focus.
-3. **Quiet while studying, lively on breaks.** At most two things move during study.
+3. **Quiet while studying, lively on breaks.** At most two things move during study, besides the countdown.
 4. **Never punish.** No lost streaks, no decay.
 5. **Every object has a plain equivalent.** Real buttons, keyboard reachable, reduced motion respected.
 6. **World is pixels, panels are readable.** Press Start 2P for digits, Pixelify Sans for labels, stepped corners and hard shadows.
+
+## Building a screen
+
+- Put it inside `Stage` and adapt with `narrow:`, `short:` and `tiny:`. Don't use `sm:`/`md:` or `vh`/`vw` for layout: they measure the browser window, not the space the view has.
+- Check it at 1440×900, 900×420, 375×812 and 320×380. No scrolling, nothing clipped.
+- Paint control surfaces with `lift` and `face` (set `--tone`) so hover and focus match everywhere.
+- Animate backdrops through data (`anim`, `driftMs`) and gate any other motion on `useCalmMotion()`.
 
 ## Data
 

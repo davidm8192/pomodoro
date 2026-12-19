@@ -21,6 +21,16 @@
   --color-wood-200: var(--wood-200);
 }
 
+/*
+ * Size classes, measured on the Stage rather than the browser window.
+ * narrow: phones and slim side windows. Things stretch to the width and wrap.
+ * short:  not enough height for the roomy layout. Rows replace stacks.
+ * tiny:   very little height. Only what's needed to use the screen.
+ */
+@custom-variant narrow (@container stage (width < 40rem));
+@custom-variant short (@container stage (height < 42rem));
+@custom-variant tiny (@container stage (height < 24rem));
+
 :root {
   /* Theme colours. Defaults for first paint; applyTheme() sets the chosen theme. */
   --sky: #C7E9FF;
@@ -76,6 +86,23 @@ button:not(:disabled) {
   filter: drop-shadow(0 var(--u) 0 rgb(58 38 32 / 0.35));
 }
 
+/*
+ * The surface of a control. Set --tone to its colour and paint with --face,
+ * which turns lighter while the control is pointed at or focused.
+ */
+@utility face {
+  --face: var(--tone);
+  transition: background-color 120ms ease-out;
+  &:focus-visible {
+    --face: color-mix(in oklab, var(--tone), white 45%);
+  }
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      --face: color-mix(in oklab, var(--tone), white 45%);
+    }
+  }
+}
+
 /* Lifts by one pixel on hover and focus, presses in when clicked. */
 @utility lift {
   position: relative;
@@ -85,9 +112,14 @@ button:not(:disabled) {
     position: absolute;
     inset: 0 0 calc(var(--u) * -1) 0;
   }
-  &:hover:not(:disabled),
   &:focus-visible {
     transform: translateY(calc(var(--u) * -1));
+  }
+  /* Only for real pointers: on a touch screen, hover sticks after a tap. */
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      transform: translateY(calc(var(--u) * -1));
+    }
   }
   &:active:not(:disabled) {
     transform: translateY(0);
@@ -129,6 +161,17 @@ button:not(:disabled) {
     white-space: nowrap;
     visibility: hidden;
     pointer-events: none;
+  }
+
+  .world-label[data-align="start"] {
+    left: 0;
+    translate: 0;
+  }
+
+  .world-label[data-align="end"] {
+    left: auto;
+    right: 0;
+    translate: 0;
   }
 
   .world-object:hover .world-label,

@@ -79,6 +79,7 @@ export default function Game() {
   return (
     <MotionConfig reducedMotion={calm ? "always" : "never"}>
       <Stage
+        focus={SCENES[scene].focus}
         world={
           <SceneView
             scene={SCENES[scene]}

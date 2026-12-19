@@ -16,20 +16,26 @@ interface SpriteProps {
 /** A length in art pixels. */
 export const px = (n: number) => `calc(${n} * var(--px))`;
 
+/** Turns frames into an animation that jumps between them, `size` art pixels apart. */
+export function stepKeyframes(anim: Anim, property: "backgroundPositionX" | "backgroundPositionY", size: number) {
+  const duration = anim.reduce((sum, step) => sum + step.ms, 0);
+  let elapsed = 0;
+  const keyframes: Keyframe[] = anim.map((step) => {
+    const offset = elapsed / duration;
+    elapsed += step.ms;
+    return { offset, [property]: px(-step.frame * size), easing: "step-end" };
+  });
+  keyframes.push({ ...keyframes[0], offset: 1 });
+  return { keyframes, duration };
+}
+
 export default function Sprite({ sprite, frame = 0, anim, flip, className = "", style }: SpriteProps) {
   const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     if (!anim || anim.length < 2) return;
-    const total = anim.reduce((sum, step) => sum + step.ms, 0);
-    let elapsed = 0;
-    const keyframes: Keyframe[] = anim.map((step) => {
-      const offset = elapsed / total;
-      elapsed += step.ms;
-      return { offset, backgroundPositionX: px(-step.frame * sprite.w), easing: "step-end" };
-    });
-    keyframes.push({ ...keyframes[0], offset: 1 });
-    const animation = ref.current?.animate(keyframes, { duration: total, iterations: Infinity });
+    const { keyframes, duration } = stepKeyframes(anim, "backgroundPositionX", sprite.w);
+    const animation = ref.current?.animate(keyframes, { duration, iterations: Infinity });
     return () => animation?.cancel();
   }, [anim, sprite.w]);
 
