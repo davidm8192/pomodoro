@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'motion/react';
 import { TIME_UNIT } from '@/utils/label-constants';
 import { TRIANGLE_ARROW_SIZE } from '@/utils/size-constants';
 
@@ -42,14 +42,14 @@ const MenuButton: React.FC<MenuButtonProps> = ({ options, label, minutes = false
         const newIndex = currentIndex > 0 ? currentIndex - 1 : options.length - 1;
         setDirection(-1);
         setCurrentIndex(newIndex);
-        onChange && onChange(options[newIndex]);
+        onChange?.(options[newIndex]);
     };
 
     const handleNext = () => {
         const newIndex = currentIndex < options.length - 1 ? currentIndex + 1 : 0;
         setDirection(1);
         setCurrentIndex(newIndex);
-        onChange && onChange(options[newIndex]);
+        onChange?.(options[newIndex]);
     };
 
   return (

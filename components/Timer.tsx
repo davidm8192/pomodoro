@@ -9,17 +9,11 @@ interface TimerProps {
   onComplete: () => void;
   isStudy: boolean;
   onSkip: () => void;
-  timerId: string;
 }
 
-export default function Timer({ initialTime, onComplete, isStudy, onSkip, timerId }: TimerProps) {
+export default function Timer({ initialTime, onComplete, isStudy, onSkip }: TimerProps) {
   const [timeLeft, setTimeLeft] = useState(initialTime * 60);
   const [isRunning, setIsRunning] = useState(true);
-
-  useEffect(() => {
-    setTimeLeft(initialTime * 60);
-    setIsRunning(true);
-  }, [timerId, initialTime]);
 
   const formatTime = (seconds: number): string => {
     const hours = Math.floor(seconds / 3600);

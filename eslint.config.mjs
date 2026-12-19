@@ -1,16 +1,27 @@
-import { dirname } from "path";
-import { fileURLToPath } from "url";
-import { FlatCompat } from "@eslint/eslintrc";
+import { defineConfig, globalIgnores } from "eslint/config";
+import nextVitals from "eslint-config-next/core-web-vitals";
+import nextTs from "eslint-config-next/typescript";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
+// Folder boundaries from CLAUDE.md, enforced so they can't drift.
+const forbid = (files, patterns, message) => ({
+  files,
+  rules: {
+    "no-restricted-imports": ["error", { patterns: [{ group: patterns, message }] }],
+  },
 });
 
-const eslintConfig = [
-  ...compat.extends("next/core-web-vitals", "next/typescript"),
-];
-
-export default eslintConfig;
+export default defineConfig([
+  ...nextVitals,
+  ...nextTs,
+  forbid(
+    ["core/**/*.ts"],
+    ["@/content/*", "@/stores/*", "@/platform/*", "@/world/*", "@/features/*", "@/ui/*", "react", "react-dom", "zustand*"],
+    "core/ is plain TypeScript and imports nothing from the other folders.",
+  ),
+  forbid(
+    ["content/**/*.ts"],
+    ["@/stores/*", "@/platform/*", "@/world/*", "@/features/*", "@/ui/*", "react", "react-dom", "zustand*"],
+    "content/ is data only.",
+  ),
+  globalIgnores([".next/**", "out/**", "next-env.d.ts"]),
+]);

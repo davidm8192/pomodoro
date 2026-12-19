@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Timer from "@/components/Timer";
 import Button from "@/components/Button";
 import { TIMER_LABELS } from '@/utils/label-constants';
 
-export default function TimerPage() {
+function TimerSession() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const totalSessions = Number(searchParams.get("sessions") || 0);
@@ -75,12 +75,20 @@ export default function TimerPage() {
       </div>
       
       <Timer
-        timerId={`timer-${timerId}`}
+        key={timerId}
         initialTime={isStudyTime ? studyTime : breakTime}
         onComplete={handleTimerComplete}
         isStudy={isStudyTime}
         onSkip={handleSkip}
       />
     </div>
+  );
+}
+
+export default function TimerPage() {
+  return (
+    <Suspense>
+      <TimerSession />
+    </Suspense>
   );
 }
