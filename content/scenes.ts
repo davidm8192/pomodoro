@@ -34,7 +34,7 @@ export const SCENES: Record<SceneId, SceneDef> = {
     defaultLayout: [
       { instanceId: "timer-sign", itemId: "timer-sign", x: 60, y: 0 },
       { instanceId: "door-exit", itemId: "door-exit", x: 16, y: 72 },
-      { instanceId: "window", itemId: "window", x: 72, y: 62 },
+      { instanceId: "window", itemId: "window", x: 72, y: 65 },
       { instanceId: "corkboard", itemId: "corkboard", x: 200, y: 68 },
       { instanceId: "door-shop", itemId: "door-shop", x: 264, y: 72 },
       { instanceId: "rug", itemId: "rug", x: 106, y: 150 },

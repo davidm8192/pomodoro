@@ -180,15 +180,16 @@ function corkboard(notes) {
 }
 sprites.corkboard = Canvas.sheet([0, 1, 2, 3, 4, 5].map(corkboard));
 
-// Timer sign: dark board on two ropes. The digits are live text on top of it.
-const sign = new Canvas(200, 58);
-for (const x of [18, 180]) for (let y = 0; y < 14; y++) sign.rect(x, y, 2, 1, y % 3 ? W[200] : W[400]);
+// Timer sign: dark board on two short ropes. The digits are live text on top of it.
+// The board's inside is 48 tall, so the 24px clock and 8px status sit with 7px all round.
+const sign = new Canvas(200, 62);
+for (const x of [18, 180]) for (let y = 0; y < 8; y++) sign.rect(x, y, 2, 1, y % 3 ? W[200] : W[400]);
 for (const x of [17, 179]) sign.box(x, 0, 4, 4, STONE[2]).set(x + 1, 1, "#C9C7CB"); // pegs
-sign.box(0, 12, 200, 46, W[700]).rect(1, 13, 198, 1, W[500]).rect(1, 56, 198, 1, "#4A3229");
-sign.box(4, 16, 192, 38, W[900], "#2A1A16");
-for (const [x, y, w] of [[12, 22, 18], [160, 25, 22], [20, 46, 12], [150, 48, 26], [90, 19, 20]]) sign.rect(x, y, w, 1, "#452E26");
-for (const [x, y] of [[2, 14], [197, 14], [2, 55], [197, 55]]) sign.set(x, y, W[200]);
-for (const [x, y] of [[0, 12], [199, 12], [0, 57], [199, 57]]) sign.set(x, y, null);
+sign.box(0, 6, 200, 56, W[700]).rect(1, 7, 198, 1, W[500]).rect(1, 60, 198, 1, "#4A3229");
+sign.box(4, 10, 192, 48, W[900], "#2A1A16");
+for (const [x, y, w] of [[12, 16, 18], [160, 19, 22], [20, 50, 12], [150, 52, 26], [90, 13, 20]]) sign.rect(x, y, w, 1, "#452E26");
+for (const [x, y] of [[2, 8], [197, 8], [2, 59], [197, 59]]) sign.set(x, y, W[200]);
+for (const [x, y] of [[0, 6], [199, 6], [0, 61], [199, 61]]) sign.set(x, y, null);
 sprites["timer-sign"] = sign;
 
 // --- Furniture --------------------------------------------------------------------

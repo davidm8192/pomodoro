@@ -49,7 +49,8 @@ export const ALERTS = {
 
 export const SETTINGS = {
   TITLE: "settings",
-  TABS: { main: "main", more: "more", save: "save file" },
+  /** Narrow views show the brief name. */
+  TABS: { main: { full: "main" }, more: { full: "more" }, save: { full: "save file", brief: "save" } },
   TIMER: "timer",
   NEXT_SESSION: "Changes apply to your next session.",
   ALARM: "alarm",

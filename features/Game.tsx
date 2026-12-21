@@ -1,11 +1,12 @@
 "use client";
 
 import { MotionConfig } from "motion/react";
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useMemo } from "react";
 import { COMPANIONS, DEFAULT_COMPANION } from "@/content/companions";
 import { APP_TITLE } from "@/content/copy";
 import { SCENES } from "@/content/scenes";
 import { DEFAULT_THEME, THEMES } from "@/content/themes";
+import { DEFAULT_TYPE } from "@/content/type";
 import type { CompanionPose, SceneId } from "@/content/types";
 import type { TimerState } from "@/core/timer/types";
 import { applyLook } from "@/platform/applyLook";
@@ -83,7 +84,9 @@ export default function Game() {
   const theme = THEMES[themeId] ?? DEFAULT_THEME;
   const readableFont = useSave((state) => state.save.settings.readableFont);
 
-  useEffect(() => applyLook({ theme, readableFont }, document.documentElement), [theme, readableFont]);
+  const look = useMemo(() => ({ theme, type: DEFAULT_TYPE, readableFont }), [theme, readableFont]);
+  // Before the first paint, so text never shows in the wrong font.
+  useLayoutEffect(() => applyLook(look, document.documentElement), [look]);
   useEffect(startAlerts, []);
   useEffect(prepareMiniWindow, []);
 
@@ -109,7 +112,7 @@ export default function Game() {
           <TasksDialog />
         </Stage>
       </div>
-      <MiniWindow theme={theme} readableFont={readableFont} companion={companion} pose={poseFor(timer)} />
+      <MiniWindow look={look} companion={companion} pose={poseFor(timer)} />
       <DoorTransition />
     </MotionConfig>
   );

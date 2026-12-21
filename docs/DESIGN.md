@@ -18,7 +18,7 @@ If a break ends while the user is in the shop, the bell rings and the mascot wal
 |---|---|
 | Alarm clock on desk | Pause, resume, skip |
 | Cabin window | Opens the floating mini-window. Shows the real time of day. |
-| Corkboard | Tasks and goals. One note is pinned per open task, up to five. |
+| Corkboard | Tasks and goals. One note is pinned per open task, up to five. Becoming a real board: see `docs/plans/task-board.md`. |
 | Radio | Ambience and playlist link |
 | Journal | Stats |
 | Wardrobe | Companion and theme |
@@ -30,11 +30,11 @@ Functional objects are free and always owned. The shop sells only decoration and
 ## Rules for every future change
 
 1. **One pixel grid.** The world is **320×180** art pixels, scaled in whole device pixels. The existing mascot is exactly 37×34 and the gear 21×21 once downsampled, and the mockup proportions match this size. No rotated or fractionally scaled sprites. The one exception is slow background drift, which moves by whole device pixels because whole art pixels would visibly tick. This replaces the mockup's mix of pixel sizes and the mascot's 8° tilt.
-2. **Interactive means outlined.** Dark pixel outline, 1px lift and a name label on hover or focus. The current green arrows on cream are only about 1.4:1 contrast (3:1 is the target), so they get the outline too.
+2. **Interactive means outlined.** A pixel outline and a 1px lift on hover or focus, and a press when clicked. Objects wear no labels: the corner hint names them (see "Discovery").
 3. **Quiet while studying, lively on breaks.** During study, at most two things move besides the countdown: today, the companion and the clouds in the window. Rewards, parcels and celebrations wait for the break.
 4. **Never punish.** No lost streaks and no decay.
 5. **Every object has a plain equivalent.** Objects are real buttons, reachable by keyboard. Respect reduced motion and offer a readable-font option.
-6. **World is pixels, panels are readable.** Press Start 2P for digits, Pixelify Sans for labels. Panels keep the cream/green/tan look, but with stepped pixel corners and hard shadows instead of soft rounded ones.
+6. **World is pixels, panels are readable.** Text is set by role, never by font (see "Type"). Panels keep the cream/green/tan look, but with stepped pixel corners and hard shadows instead of soft rounded ones.
 
 ## Small windows
 
@@ -57,7 +57,9 @@ In order of preference, when space runs out:
 
 Never shrink text below 1rem, or a control below 36px wide and 44px high. (Objects in the room can be smaller, because the HUD has a full-size button for each.)
 
-**The room** shows in full whenever art pixels can be at least 2px. Below that it zooms in on the scene's `focus` columns and crops the sides. Objects mostly out of view become plain scenery, so whatever they do must also have a button in the HUD. Object labels grow inwards near an edge.
+**The room** shows in full whenever art pixels can be at least 2px. Below that it zooms in on the scene's `focus` columns and crops the sides. Objects mostly out of view become plain scenery, so whatever they do must also have a button in the HUD.
+
+A fourth class, `roomy:` (72rem wide and up), is only for extras that sit beside the centred controls, such as the corner hint.
 
 ## Living backgrounds
 
@@ -70,7 +72,28 @@ Scenes should breathe without asking for attention.
 
 ## Controls
 
-Pointing at or focusing a control lifts it one pixel and lightens its face (`lift` and `face` in `app/globals.css`). Pressing sets it back down. Hover effects apply only to real pointers, since on touch screens they stick after a tap.
+Every control lightens its face on hover and focus (`face`, with `--tone`). Hover effects apply only to real pointers, since on touch screens they stick after a tap. Then one of two feels, both in `app/globals.css`:
+
+| Feel | Utility | Use for |
+|---|---|---|
+| Lifts one pixel on hover, sets down when pressed | `lift` | Every ordinary button, tabs included |
+| Stays put, sinks into its shadow when pressed | `press` (`Button still`) | Small corner controls such as close, where lifting looks jumpy |
+
+**Tabs are buttons.** They use `Button` like everything else, and the open tab is the `chosen` tone (green). They have no extra motion or size change. All panels of a `Tabs` are laid out in one grid cell and only the current one is visible, so switching never resizes the dialog. Tabs with long names give a brief one for narrow views.
+
+## Discovery
+
+Objects don't carry name labels: the room should be explored, not read. Pointing at or focusing anything interactive shows the **corner hint** (`features/hud/ObjectHint.tsx`): a small dark tag with the object's name and, below it, what it does right now ("alarm clock / pause"). It sits bottom-right, beside the buttons when the view is `roomy:` and just above them otherwise.
+
+- Every object and corner icon reports itself with `useHint()` from `stores/ui.ts`. Its `aria-label` stays, so screen readers lose nothing.
+- An object that can't be used right now shakes its head once when clicked, and its hint says why.
+- Controls in the mini-window don't set the main page's hint.
+
+## Type
+
+Components ask for a role, never a font or a size: `type-display`, `type-subtitle`, `type-title`, `type-heading`, `type-label`, `type-button`, `type-button-large`, `type-body`, `type-body-large`, `type-digits`. The pairing in `content/type.ts` gives each role a family, size, short-view size, tracking, weight and case. `applyLook()` writes them as CSS variables, which the utilities read. The readable-font setting swaps every role but the decorative ones (display, subtitle, digits) for Atkinson Hyperlegible Next.
+
+The look is **Pixelify Sans for everything but digits**, and **Press Start 2P for digits** at multiples of 8px, its own grid. Hierarchy comes from size, weight and spacing: titles and headings are bold and spaced out, body text is plain. In December 2026 Jersey 10, Tiny5, Tiny5 Duo and Galmuri were tried as title and body fonts, and David kept Pixelify as the cleanest. Changing fonts later means editing the pairing only.
 
 ## Themes
 
@@ -86,9 +109,9 @@ The mockup's brown digits would vanish on wood walls, so the timer becomes **cre
 
 | Item | x | y | Zone |
 |---|---|---|---|
-| Timer sign | 60–260 | 12–58 | wall, fixed |
+| Timer sign (inside of the board 48 high, 7px around the text) | 60–260 | 6–62 | wall, fixed |
 | Exit door (40×52, wide enough for the mascot) | 16–56 | 80–132 | wall, fixed |
-| Window | 72–112 | 68–100 | wall |
+| Window | 72–112 | 65–99 | wall |
 | Desk, with seat and surface anchors | 126–187 | 110–160 | floor |
 | Companion, seated | 138–175 | 78–112 | seat |
 | Corkboard | 200–252 | 70–120 | wall |

@@ -1,9 +1,10 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-press-start: var(--font-press-start-2p), monospace;
-  --font-pixelify: var(--font-pixelify-sans), sans-serif;
-  --tracking-title: 0.25em;
+  /* Family only, for text sized another way (in art pixels, say). Otherwise use the type-* utilities. */
+  --font-digits: var(--type-digits-family);
+  --font-body: var(--type-body-family);
+  --font-heading: var(--type-heading-family);
 
   --color-sky: var(--sky);
   --color-panel: var(--panel);
@@ -30,6 +31,8 @@
 @custom-variant narrow (@container stage (width < 40rem));
 @custom-variant short (@container stage (height < 42rem));
 @custom-variant tiny (@container stage (height < 24rem));
+/* roomy: wide enough for corner extras, such as the object hint, beside the centred buttons. */
+@custom-variant roomy (@container stage (width >= 72rem));
 
 :root {
   /* Theme colours. Defaults for first paint; applyTheme() sets the chosen theme. */
@@ -67,6 +70,120 @@ button:not(:disabled) {
     /* Whatever sits on a different background sets --focus to suit it. */
     outline: var(--u) solid var(--focus, var(--title));
     outline-offset: calc(var(--u) * 2);
+  }
+}
+
+/*
+ * Text by role. content/type.ts picks a font, size and spacing for each role,
+ * and applyLook() sets the variables. Use these instead of font and size classes.
+ */
+@utility type-display {
+  font-family: var(--type-display-family);
+  font-size: min(var(--type-display-size), 11cqh, 11cqw);
+  font-weight: var(--type-display-weight);
+  letter-spacing: var(--type-display-tracking);
+  text-transform: var(--type-display-case);
+  @variant short {
+    font-size: min(var(--type-display-short), 11cqh, 11cqw);
+  }
+}
+
+@utility type-subtitle {
+  font-family: var(--type-subtitle-family);
+  font-size: min(var(--type-subtitle-size), 8cqh, 12cqw);
+  font-weight: var(--type-subtitle-weight);
+  letter-spacing: var(--type-subtitle-tracking);
+  text-transform: var(--type-subtitle-case);
+  @variant short {
+    font-size: min(var(--type-subtitle-short), 8cqh, 12cqw);
+  }
+}
+
+@utility type-title {
+  font-family: var(--type-title-family);
+  font-size: var(--type-title-size);
+  font-weight: var(--type-title-weight);
+  letter-spacing: var(--type-title-tracking);
+  text-transform: var(--type-title-case);
+  @variant short {
+    font-size: var(--type-title-short);
+  }
+}
+
+@utility type-heading {
+  font-family: var(--type-heading-family);
+  font-size: var(--type-heading-size);
+  font-weight: var(--type-heading-weight);
+  letter-spacing: var(--type-heading-tracking);
+  text-transform: var(--type-heading-case);
+  @variant short {
+    font-size: var(--type-heading-short);
+  }
+}
+
+@utility type-label {
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  letter-spacing: var(--type-label-tracking);
+  text-transform: var(--type-label-case);
+  @variant short {
+    font-size: var(--type-label-short);
+  }
+}
+
+@utility type-button {
+  font-family: var(--type-button-family);
+  font-size: var(--type-button-size);
+  font-weight: var(--type-button-weight);
+  letter-spacing: var(--type-button-tracking);
+  text-transform: var(--type-button-case);
+  @variant short {
+    font-size: var(--type-button-short);
+  }
+}
+
+@utility type-button-large {
+  font-family: var(--type-button-large-family);
+  font-size: var(--type-button-large-size);
+  font-weight: var(--type-button-large-weight);
+  letter-spacing: var(--type-button-large-tracking);
+  text-transform: var(--type-button-large-case);
+  @variant short {
+    font-size: var(--type-button-large-short);
+  }
+}
+
+@utility type-body {
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+  letter-spacing: var(--type-body-tracking);
+  text-transform: var(--type-body-case);
+  @variant short {
+    font-size: var(--type-body-short);
+  }
+}
+
+@utility type-body-large {
+  font-family: var(--type-body-large-family);
+  font-size: var(--type-body-large-size);
+  font-weight: var(--type-body-large-weight);
+  letter-spacing: var(--type-body-large-tracking);
+  text-transform: var(--type-body-large-case);
+  @variant short {
+    font-size: var(--type-body-large-short);
+  }
+}
+
+@utility type-digits {
+  font-family: var(--type-digits-family);
+  font-size: var(--type-digits-size);
+  font-weight: var(--type-digits-weight);
+  letter-spacing: var(--type-digits-tracking);
+  text-transform: var(--type-digits-case);
+  @variant short {
+    font-size: var(--type-digits-short);
   }
 }
 
@@ -128,6 +245,14 @@ button:not(:disabled) {
   }
 }
 
+/* For controls that stay put on hover: they only sink into their shadow when clicked. */
+@utility press {
+  &:active:not(:disabled) {
+    transform: translateY(var(--u));
+    filter: none;
+  }
+}
+
 /* A native checkbox drawn as pixels. Size it with a font size: it is 1.5em square. */
 @utility pixel-check {
   appearance: none;
@@ -161,42 +286,9 @@ button:not(:disabled) {
       drop-shadow(0 var(--px) 0 var(--glow)) drop-shadow(0 calc(var(--px) * -1) 0 var(--glow));
   }
 
-  .world-label {
-    position: absolute;
-    bottom: calc(100% + var(--px) * 3);
-    left: 50%;
-    translate: -50% 0;
-    padding: 4px 12px;
-    background: var(--panel);
-    color: var(--ink);
-    box-shadow: 0 -4px 0 0 var(--wood-900), 0 4px 0 0 var(--wood-900), -4px 0 0 0 var(--wood-900), 4px 0 0 0 var(--wood-900);
-    font-family: var(--font-pixelify-sans), sans-serif;
-    font-size: 1.125rem;
-    letter-spacing: 0.05em;
-    white-space: nowrap;
-    visibility: hidden;
-    pointer-events: none;
-  }
-
-  .world-label[data-side="below"] {
-    bottom: auto;
-    top: calc(100% + var(--px) * 3);
-  }
-
-  .world-label[data-align="start"] {
-    left: 0;
-    translate: 0;
-  }
-
-  .world-label[data-align="end"] {
-    left: auto;
-    right: 0;
-    translate: 0;
-  }
-
-  .world-object:hover .world-label,
-  .world-object:focus-visible .world-label {
-    visibility: visible;
+  /* Pressed: the object sinks back to the wall while the outline stays. */
+  .world-object:active .world-art[data-enabled="true"] {
+    transform: none;
   }
 }
 

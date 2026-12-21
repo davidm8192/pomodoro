@@ -57,7 +57,7 @@ export default function Stepper({ label, value, options, unit, onChange }: Stepp
       aria-label={label}
       className="flex w-full flex-col items-center gap-1 text-ink short:flex-row short:justify-between short:gap-3"
     >
-      <span className="font-pixelify text-2xl leading-none tracking-widest short:text-xl short:narrow:tracking-wide">
+      <span className="type-label leading-none">
         {label}
       </span>
       <div className="flex w-full items-center justify-center gap-4 short:w-auto short:gap-2">
@@ -77,15 +77,15 @@ export default function Stepper({ label, value, options, unit, onChange }: Stepp
               animate="center"
               exit="exit"
               transition={{ duration: 0.15 }}
-              className="absolute inset-0 flex flex-col items-center justify-center gap-1 short:flex-row short:gap-2"
+              className="absolute inset-0 flex flex-col items-center justify-center short:flex-row short:gap-2"
             >
-              <span className="font-press-start text-3xl leading-none short:text-xl">{value}</span>
+              <span className="type-digits leading-none short:narrow:text-[16px]">{value}</span>
               {unit && (
                 <>
                   <span className="sr-only">{unit.full}</span>
                   <span
                     aria-hidden
-                    className="hidden font-pixelify text-lg leading-none @min-[5rem]/value:inline short:text-base"
+                    className="type-body hidden leading-none @min-[5rem]/value:inline"
                   >
                     <span className="hidden @min-[8.5rem]/value:inline">{unit.full}</span>
                     <span className="@min-[8.5rem]/value:hidden">{unit.brief}</span>

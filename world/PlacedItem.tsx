@@ -1,7 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useId, type MouseEvent, type ReactNode } from "react";
 import type { ItemDef, Point } from "@/content/types";
+import { useHint } from "@/stores/ui";
 import { useCalmMotion } from "@/stores/useCalmMotion";
 import Sprite, { px } from "./Sprite";
 import { useView } from "./Stage";
@@ -32,6 +33,8 @@ export default function PlacedItem({ item, at, flip, interaction, children }: Pl
   const reachable = center > visible.from && center < visible.to;
   const position = { left: px(at.x), top: px(at.y) };
   const frame = item.states?.[interaction?.state ?? ""] ?? 0;
+  const label = interaction?.label ?? item.name;
+  const hint = useHint({ source: useId(), name: item.name, action: label === item.name ? undefined : label });
   const art = <Sprite sprite={item.sprite} frame={frame} anim={calm ? undefined : item.anim} flip={flip} />;
 
   if (!interaction || !reachable) {
@@ -44,24 +47,29 @@ export default function PlacedItem({ item, at, flip, interaction, children }: Pl
   }
 
   const enabled = Boolean(interaction.onActivate);
-  // Labels near an edge grow inwards, so they are never cut off.
-  const third = (visible.to - visible.from) / 3;
-  const align = center < visible.from + third ? "start" : center > visible.to - third ? "end" : "center";
+  // Something that can't be used right now shakes its head instead.
+  const onClick = (event: MouseEvent<HTMLButtonElement>) => {
+    if (interaction.onActivate) return interaction.onActivate();
+    if (calm) return;
+    const step = px(1);
+    event.currentTarget.firstElementChild?.animate(
+      [0, 1, -1, 1, 0].map((by) => ({ translate: `calc(${step} * ${by}) 0` })),
+      { duration: 240, easing: "steps(1, end)" },
+    );
+  };
   return (
     <button
       type="button"
       aria-label={interaction.label}
       aria-disabled={!enabled}
-      onClick={interaction.onActivate}
+      onClick={onClick}
+      {...hint}
       className="world-object group absolute hover:z-10 focus-visible:z-10"
       style={position}
     >
       <span className="world-art block" data-enabled={enabled}>
         {art}
         {children}
-      </span>
-      <span aria-hidden className="world-label" data-align={align}>
-        {interaction.label}
       </span>
     </button>
   );

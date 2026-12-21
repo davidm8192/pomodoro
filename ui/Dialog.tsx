@@ -40,14 +40,15 @@ export default function Dialog({ open, title, onClose, children, footer, closeLa
       className={`m-auto max-h-none w-full overflow-visible bg-transparent p-3 backdrop:bg-wood-900/50 ${wide ? "max-w-xl" : "max-w-md"}`}
     >
       {open && (
-        <Panel className="relative flex max-h-[calc(100dvh-1.5rem)] flex-col font-pixelify">
-          <h2 className="px-10 pt-6 pb-2 text-center text-3xl leading-tight font-bold tracking-widest short:pt-3 short:text-2xl">
+        <Panel className="relative flex max-h-[calc(100dvh-1.5rem)] flex-col type-body">
+          <h2 className="type-title px-10 pt-6 pb-2 text-center leading-tight short:pt-3">
             {title}
           </h2>
           {closeLabel && (
             <Button
               size="icon"
               tone="dark"
+              still
               aria-label={closeLabel}
               onClick={onClose}
               className="absolute! top-2 right-2"

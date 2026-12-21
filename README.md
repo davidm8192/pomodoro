@@ -36,3 +36,7 @@ Your progress is saved in your browser. There are no accounts yet, but settings 
 |---|---|
 | Chrome, Edge, Firefox 151+ | Clock, companion or tasks, with controls |
 | Safari | Clock only, shown as a floating video |
+
+## Fonts
+
+Pixelify Sans, Press Start 2P and Atkinson Hyperlegible Next (for the plain-font setting) come from Google Fonts, under the SIL Open Font License.

@@ -7,7 +7,7 @@ export function Section({ title, children }: { title: string; children: ReactNod
   const id = useId();
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3">
-      <h3 id={id} className="text-center text-2xl leading-none font-bold tracking-widest">
+      <h3 id={id} className="type-heading text-center leading-none">
         {title}
       </h3>
       {children}
@@ -15,7 +15,7 @@ export function Section({ title, children }: { title: string; children: ReactNod
   );
 }
 
-export const Hint = ({ children }: { children: ReactNode }) => <p className="text-center text-base">{children}</p>;
+export const Hint = ({ children }: { children: ReactNode }) => <p className="type-body text-center">{children}</p>;
 
 interface NumberFieldProps {
   label: string;
@@ -37,7 +37,7 @@ export function NumberField({ label, value, min, max, onChange }: NumberFieldPro
 
   return (
     <label className="flex min-w-0 flex-1 flex-col items-center gap-2">
-      <span className="text-lg leading-none tracking-wider">
+      <span className="type-label leading-none narrow:tracking-normal">
         {label}
         <span className="sr-only">{`, ${min} to ${max}`}</span>
       </span>
@@ -55,7 +55,7 @@ export function NumberField({ label, value, min, max, onChange }: NumberFieldPro
           setDraft(null);
           onChange(clamp((draft ? Number(draft) : value) + (event.key === "ArrowUp" ? 1 : -1)));
         }}
-        className="pixel-box h-16 w-full max-w-28 bg-field text-center font-press-start text-2xl text-ink-soft [--edge:var(--ink-soft)] short:h-12 short:text-xl"
+        className="pixel-box h-16 w-full max-w-28 bg-field text-center type-digits text-ink-soft [--edge:var(--ink-soft)] short:h-12"
       />
     </label>
   );
@@ -68,7 +68,7 @@ interface ToggleProps extends Omit<ComponentProps<"input">, "onChange" | "type">
 
 export function Toggle({ label, onChange, ...props }: ToggleProps) {
   return (
-    <label className="flex min-h-11 cursor-pointer items-center gap-4 text-xl leading-tight">
+    <label className="flex min-h-11 cursor-pointer items-center gap-4 type-body-large leading-tight">
       <input
         type="checkbox"
         onChange={(event) => onChange(event.target.checked)}
@@ -91,7 +91,7 @@ interface SelectProps {
 
 export function Select({ label, value, options, onChange, labelHidden }: SelectProps) {
   return (
-    <label className="flex min-h-11 min-w-0 flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xl">
+    <label className="flex min-h-11 min-w-0 flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-2 type-body-large">
       <span className={labelHidden ? "sr-only" : ""}>{label}</span>
       <span className={`relative ${labelHidden ? "w-full" : "w-64 max-w-full"}`}>
         <select

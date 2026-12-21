@@ -18,13 +18,13 @@ export default function TaskList({ brief = false }: { brief?: boolean }) {
   const tasks = useSave((state) => state.save.tasks);
   const shown = inOrder(tasks);
 
-  if (!shown.length) return <p className="py-2 text-center text-lg">{TASKS.EMPTY}</p>;
+  if (!shown.length) return <p className="type-body py-2 text-center">{TASKS.EMPTY}</p>;
   return (
     <ul className="flex flex-col gap-2">
       {shown.map((task) => (
         <li
           key={task.id}
-          className={`flex items-center gap-3 px-3 py-1 text-lg leading-snug text-wood-900 shadow-[2px_2px_0_rgb(58_38_32/0.3)] ${task.done ? "opacity-60" : ""}`}
+          className={`flex items-center gap-3 type-body px-3 py-1 leading-snug text-wood-900 shadow-[2px_2px_0_rgb(58_38_32/0.3)] ${task.done ? "opacity-60" : ""}`}
           // A note keeps its colour for as long as it's pinned.
           style={{ background: PAPERS[task.createdAt % PAPERS.length] }}
         >
@@ -99,7 +99,7 @@ export function AddTask() {
         placeholder={TASKS.PLACEHOLDER}
         aria-label={TASKS.PLACEHOLDER}
         onChange={(event) => setText(event.target.value)}
-        className="pixel-box h-11 min-w-0 flex-1 bg-white px-3 text-lg text-wood-900 placeholder:text-wood-500 outline-offset-4"
+        className="pixel-box h-11 min-w-0 flex-1 bg-white px-3 type-body text-wood-900 placeholder:text-wood-500 outline-offset-4"
       />
       <Button size="small" type="submit">
         {TASKS.ADD}

@@ -25,15 +25,15 @@ const DEFS: ItemDef[] = [
     id: "timer-sign",
     name: "timer",
     zone: "wall",
-    sprite: sprite("timer-sign", 200, 58),
-    footprint: { w: 200, h: 58 },
+    sprite: sprite("timer-sign", 200, 62),
+    footprint: { w: 200, h: 62 },
     display: "timer",
     fixed: true,
     starter: true,
   },
   {
     id: "door-exit",
-    name: "way out",
+    name: "front door",
     zone: "wall",
     sprite: sprite("door-exit", 40, 62),
     footprint: { w: 40, h: 62 },
@@ -43,7 +43,7 @@ const DEFS: ItemDef[] = [
   },
   {
     id: "door-shop",
-    name: "shop",
+    name: "shop door",
     zone: "wall",
     sprite: sprite("door-shop", 40, 62, 2),
     footprint: { w: 40, h: 62 },
@@ -74,7 +74,7 @@ const DEFS: ItemDef[] = [
   },
   {
     id: "corkboard",
-    name: "tasks",
+    name: "corkboard",
     zone: "wall",
     sprite: sprite("corkboard", 52, 50, 6),
     // Named by how many tasks are open.

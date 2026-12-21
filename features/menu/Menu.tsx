@@ -14,6 +14,7 @@ import Companion from "@/world/Companion";
 import { px } from "@/world/Sprite";
 import { startSession } from "../behaviors";
 import IconButton from "../IconButton";
+import ObjectHint from "../hud/ObjectHint";
 import { updateSettings } from "../settings/updateSettings";
 
 export default function Menu({ companion }: { companion: CompanionDef }) {
@@ -25,11 +26,11 @@ export default function Menu({ companion }: { companion: CompanionDef }) {
   return (
     <main className="absolute inset-0 z-20 overflow-x-hidden overflow-y-auto">
       <div className="flex min-h-full flex-col items-center justify-center px-4 py-3">
-        <h1 aria-label={APP_TITLE} className="flex flex-col items-center font-pixelify leading-none text-title">
-          <span className="text-[min(6rem,11cqh,11cqw)] font-bold tracking-title [margin-inline-end:-0.25em] tiny:text-[min(2rem,11cqw)]">
+        <h1 aria-label={APP_TITLE} className="flex flex-col items-center leading-none text-title">
+          <span className="type-display [margin-inline-end:-0.25em] tiny:text-[min(2rem,11cqw)]">
             {MENU.TITLE}
           </span>
-          <ArcText text={MENU.SUBTITLE} className="-mt-1 gap-2 text-[min(4rem,8cqh,12cqw)] short:[--u:2px] tiny:hidden" />
+          <ArcText text={MENU.SUBTITLE} className="type-subtitle -mt-1 gap-2 short:[--u:2px] tiny:hidden" />
         </h1>
         {/* The companion peeks over the panel, which hides its last two pixel rows. */}
         <div className="tiny:hidden" style={{ marginBottom: px(-2) }}>
@@ -58,6 +59,7 @@ export default function Menu({ companion }: { companion: CompanionDef }) {
           </Button>
         </Panel>
       </div>
+      <ObjectHint className="fixed right-4 bottom-4 narrow:right-2 narrow:bottom-2" />
     </main>
   );
 }

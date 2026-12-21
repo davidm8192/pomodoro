@@ -16,13 +16,13 @@ export default function TimerSign() {
       role="timer"
       aria-label={[clock, status, session].filter(Boolean).join(", ")}
       // Above the theme's light, so the digits glow at night.
-      className="absolute inset-x-0 z-[1] flex flex-col items-center font-press-start leading-none text-[#FFF7B1]"
-      style={{ top: px(18) }}
+      className="absolute inset-x-0 z-[1] flex flex-col items-center font-digits leading-none text-[#FFF7B1]"
+      style={{ top: px(17) }}
     >
       {clock ? (
         <>
           <span style={{ fontSize: px(24), textShadow: `0 ${px(1)} 0 var(--wood-500)` }}>{clock}</span>
-          <span className="text-wood-200 uppercase" style={{ fontSize: px(8), marginTop: px(2) }}>
+          <span className="text-wood-200 uppercase" style={{ fontSize: px(8), marginTop: px(3) }}>
             {status}
           </span>
         </>

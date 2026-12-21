@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
-import { Pixelify_Sans, Press_Start_2P } from "next/font/google";
+import { Atkinson_Hyperlegible_Next, Pixelify_Sans, Press_Start_2P } from "next/font/google";
 import "./globals.css";
 
-const pressStart = Press_Start_2P({
-  variable: "--font-press-start-2p",
-  weight: "400",
+// Each font is only a variable here. content/type.ts decides which role uses which.
+
+const pressStart = Press_Start_2P({ variable: "--font-press-start-2p", weight: "400", subsets: ["latin"] });
+const pixelify = Pixelify_Sans({ variable: "--font-pixelify-sans", subsets: ["latin"] });
+// For the plain, easy-to-read setting, so it's only fetched when that's on.
+const atkinson = Atkinson_Hyperlegible_Next({
+  variable: "--font-atkinson",
   subsets: ["latin"],
+  preload: false,
+  adjustFontFallback: false,
 });
 
-const pixelify = Pixelify_Sans({
-  variable: "--font-pixelify-sans",
-  subsets: ["latin"],
-});
+const FONTS = [pressStart, pixelify, atkinson];
 
 export const metadata: Metadata = {
   title: "Pomodoro Time!",
@@ -20,7 +23,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${pressStart.variable} ${pixelify.variable}`}>
+    <html lang="en" className={FONTS.map((font) => font.variable).join(" ")}>
       <body className="antialiased">{children}</body>
     </html>
   );

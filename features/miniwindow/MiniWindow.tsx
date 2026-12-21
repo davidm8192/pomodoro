@@ -5,10 +5,9 @@ import { createPortal } from "react-dom";
 import { MENU, MINI, TIMER } from "@/content/copy";
 import { ICONS } from "@/content/items";
 import { SCENES } from "@/content/scenes";
-import type { Theme } from "@/content/themes";
 import type { CompanionDef, CompanionPose } from "@/content/types";
 import { MINI_WINDOW_VIEWS } from "@/core/save/schema";
-import { applyLook } from "@/platform/applyLook";
+import { applyLook, type Look } from "@/platform/applyLook";
 import { timerStore, useSave, useTimer } from "@/stores";
 import { useUi } from "@/stores/ui";
 import Button from "@/ui/Button";
@@ -22,8 +21,7 @@ import { clockText, skipText, statusText, toggleText } from "../timerText";
 import { changeMiniWindowView } from "./control";
 
 interface MiniWindowProps {
-  theme: Theme;
-  readableFont: boolean;
+  look: Look;
   companion: CompanionDef;
   pose: CompanionPose;
 }
@@ -32,16 +30,16 @@ interface MiniWindowProps {
 export default function MiniWindow(props: MiniWindowProps) {
   const mini = useUi((state) => state.miniWindow);
   const root = mini?.kind === "document" ? mini.window.document : null;
-  const { theme, readableFont } = props;
+  const { look } = props;
 
   useEffect(() => {
-    if (root) applyLook({ theme, readableFont }, root.documentElement);
-  }, [root, theme, readableFont]);
+    if (root) applyLook(look, root.documentElement);
+  }, [root, look]);
 
   return root && createPortal(<MiniView {...props} />, root.body);
 }
 
-function MiniView({ theme, companion, pose }: MiniWindowProps) {
+function MiniView({ look, companion, pose }: MiniWindowProps) {
   const timer = useTimer((state) => state.timer);
   const view = useSave((state) => state.save.settings.miniWindowView);
   const plan = useSave((state) => state.save.settings.plan);
@@ -51,14 +49,14 @@ function MiniView({ theme, companion, pose }: MiniWindowProps) {
   const nextView = MINI_WINDOW_VIEWS[(MINI_WINDOW_VIEWS.indexOf(view) + 1) % MINI_WINDOW_VIEWS.length];
 
   return (
-    <div className="@container-size/stage h-dvh w-full overflow-clip [--focus:#FFF7B1] bg-wood-900 font-pixelify">
+    <div className="@container-size/stage h-dvh w-full overflow-clip [--focus:#FFF7B1] bg-wood-900 font-body">
       <div className="flex h-full flex-col">
         <MiniClock alone={view === "clock"} />
         {view === "companion" && (
           <div className="min-h-0 flex-1 border-y-4 border-wood-700 [@container_stage_(height<8.5rem)]:hidden">
             <Stage
               closeUp={closeUpOf(SCENES.cabin, layout)}
-              light={theme.light}
+              light={look.theme.light}
               world={
                 <SceneView
                   scene={SCENES.cabin}
@@ -120,10 +118,10 @@ function MiniClock({ alone }: { alone: boolean }) {
     <div
       role="timer"
       aria-label={[clock, status].filter(Boolean).join(", ")}
-      className={`flex flex-col items-center justify-center gap-1.5 px-2 pt-3 pb-1 [@container_stage_(height<4.5rem)]:py-0 font-press-start leading-none text-[#FFF7B1] ${alone ? "min-h-0 flex-1" : "shrink-0 pb-3 [@container_stage_(height<8.5rem)]:flex-1"}`}
+      className={`flex flex-col items-center justify-center gap-1.5 px-2 pt-3 pb-1 [@container_stage_(height<4.5rem)]:py-0 font-digits leading-none text-[#FFF7B1] ${alone ? "min-h-0 flex-1" : "shrink-0 pb-3 [@container_stage_(height<8.5rem)]:flex-1"}`}
     >
       {clock && <span className={clock.length > 5 ? LONG_CLOCK : SHORT_CLOCK}>{clock}</span>}
-      <span className="text-center font-pixelify text-base leading-none tracking-wider text-wood-200 [@container_stage_(height<4.5rem)]:hidden">
+      <span className="text-center type-label leading-none text-wood-200 [@container_stage_(height<4.5rem)]:hidden">
         {status}
         {session && ` ${session}`}
       </span>

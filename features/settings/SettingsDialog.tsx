@@ -52,11 +52,13 @@ export default function SettingsDialog() {
         </>
       }
     >
-      <Tabs label={SETTINGS.TITLE} tabs={SETTINGS.TABS} current={tab} onChange={setTab}>
-        {tab === "main" && <MainTab />}
-        {tab === "more" && <MoreTab />}
-        {tab === "save" && <SaveTab />}
-      </Tabs>
+      <Tabs
+        label={SETTINGS.TITLE}
+        tabs={SETTINGS.TABS}
+        current={tab}
+        onChange={setTab}
+        panels={{ main: <MainTab />, more: <MoreTab />, save: <SaveTab /> }}
+      />
     </Dialog>
   );
 }
@@ -111,7 +113,7 @@ function MainTab() {
             </svg>
           </Button>
         </div>
-        <label className="flex items-center gap-4 px-1 text-xl">
+        <label className="type-body-large flex items-center gap-4 px-1">
           {SETTINGS.VOLUME}
           <input
             type="range"
@@ -130,7 +132,7 @@ function MainTab() {
       <Section title={SETTINGS.THEME}>
         <div role="radiogroup" aria-label={SETTINGS.THEME} className="flex justify-center gap-6 narrow:gap-4">
           {Object.values(THEMES).map(({ id, name, colors }) => (
-            <label key={id} className="flex w-20 cursor-pointer flex-col items-center gap-2 text-center text-base leading-tight narrow:w-14">
+            <label key={id} className="type-body flex w-20 cursor-pointer flex-col items-center gap-2 text-center leading-tight narrow:w-14">
               <input
                 type="radio"
                 name="theme"
@@ -233,7 +235,7 @@ function SaveTab() {
   };
 
   return (
-    <div className="flex flex-col items-center gap-5 text-center text-xl">
+    <div className="type-body-large flex flex-col items-center gap-5 text-center">
       <p>{SETTINGS.SAVE_INTRO}</p>
       <input
         ref={picker}
